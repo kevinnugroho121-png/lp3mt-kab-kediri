@@ -15,16 +15,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    {{-- 2. VITE --}}
+    {{-- 2. VITE (AlpineJS sudah dibundle di app.js) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script>document.documentElement.classList.add('is-booting');</script>
 
     {{-- 3. LIBRARY --}}
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <style>
         body { font-family: 'Inter', sans-serif; }
         [x-cloak] { display: none !important; }
+        html.is-booting *, html.is-booting *::before, html.is-booting *::after {
+            transition: none !important;
+            animation-duration: 0s !important;
+        }
         
         /* Custom Scrollbar (Sembunyikan tapi tetap bisa scroll) */
         .hide-scroll::-webkit-scrollbar { display: none; }
@@ -216,12 +220,20 @@
 
     </div>
 
+    <script>
+        requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('is-booting')));
+    </script>
+
+    @if(session('success') || session('error') || session('warning'))
     {{-- SWEETALERT --}}
     <script>
-        @if(session('success')) Swal.fire({ icon: 'success', title: 'Berhasil!', text: "{{ session('success') }}", showConfirmButton: false, timer: 3000, timerProgressBar: true }); @endif
-        @if(session('error')) Swal.fire({ icon: 'error', title: 'Gagal!', text: "{{ session('error') }}", confirmButtonColor: '#d33', }); @endif
-        @if(session('warning')) Swal.fire({ icon: 'warning', title: 'Perhatian', text: "{{ session('warning') }}", confirmButtonColor: '#f59e0b', }); @endif
+        document.addEventListener('DOMContentLoaded', function () {
+            @if(session('success')) Swal.fire({ icon: 'success', title: 'Berhasil!', text: @json(session('success')), showConfirmButton: false, timer: 3000, timerProgressBar: true }); @endif
+            @if(session('error')) Swal.fire({ icon: 'error', title: 'Gagal!', text: @json(session('error')), confirmButtonColor: '#d33' }); @endif
+            @if(session('warning')) Swal.fire({ icon: 'warning', title: 'Perhatian', text: @json(session('warning')), confirmButtonColor: '#f59e0b' }); @endif
+        });
     </script>
+    @endif
 
 </body>
 </html>
