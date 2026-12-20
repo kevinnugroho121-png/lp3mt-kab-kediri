@@ -68,7 +68,7 @@
                 <label for="email" class="absolute left-4 -top-2.5 bg-white px-1.5 text-xs font-bold text-slate-500 transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-placeholder-shown:text-slate-400 peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-blue-600 rounded">
                     Email / Username
                 </label>
-                <x-input-error :messages="$errors->get('email')" class="mt-1" />
+                <x-input-error :messages="$errors->get('email')" class="mt-1.5 text-xs font-semibold" />
             </div>
 
             {{-- INPUT PASSWORD DENGAN IKON MATA --}}
@@ -120,16 +120,14 @@
         </form>
     </div>
 
-    {{-- Animasi CSS --}}
+    {{-- Animasi & Reset Ikon Mata Bawaan Browser --}}
     <style>
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         .animate-fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
-    </style>
-
-    {{-- Animasi CSS --}}
-    <style>
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
     </style>
 
     {{-- SCRIPT IKON MATA --}}
