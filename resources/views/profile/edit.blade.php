@@ -12,40 +12,28 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="py-4">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             
-            {{-- GRID UTAMA: INFO PROFIL (KIRI) & PASSWORD (KANAN) --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {{-- GRID UTAMA 2 KOLOM SEIMBANG --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                 
-                {{-- KOLOM 1: EDIT INFORMASI PROFIL (Border Atas Biru) --}}
-                <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg border-t-4 border-blue-500">
-                    <div class="max-w-xl">
-                        <h3 class="text-lg font-medium text-gray-900 mb-4">📝 Informasi Profil</h3>
+                {{-- KOLOM KIRI: INFORMASI PROFIL + DANGER ZONE --}}
+                <div class="space-y-4">
+                    <div class="p-4 sm:p-5 bg-white shadow-sm rounded-lg border border-gray-200 border-t-4 border-t-blue-500">
                         @include('profile.partials.update-profile-information-form')
                     </div>
-                </div>
 
-                {{-- KOLOM 2: UPDATE PASSWORD (Border Atas Kuning) --}}
-                <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg border-t-4 border-yellow-500">
-                    <div class="max-w-xl">
-                        <h3 class="text-lg font-medium text-gray-900 mb-4">🔒 Ganti Password</h3>
-                        @include('profile.partials.update-password-form')
+                    <div class="p-4 sm:p-5 bg-red-50 shadow-sm rounded-lg border border-red-200 border-t-4 border-t-red-500">
+                        @include('profile.partials.delete-user-form')
                     </div>
                 </div>
 
-            </div>
-
-            {{-- ZONA BAHAYA: HAPUS AKUN (FULL WIDTH DI BAWAH) --}}
-            {{-- Diberi background merah muda agar user waspada --}}
-            <div class="p-4 sm:p-8 bg-red-50 shadow sm:rounded-lg border border-red-200">
-                <div class="max-w-xl">
-                    <h3 class="text-lg font-bold text-red-700 mb-2">⚠️ Danger Zone (Area Berbahaya)</h3>
-                    <p class="text-sm text-red-600 mb-4">
-                        Menghapus akun bersifat permanen. Semua data yang terkait dengan akun ini akan hilang selamanya. Harap berhati-hati.
-                    </p>
-                    @include('profile.partials.delete-user-form')
+                {{-- KOLOM KANAN: GANTI PASSWORD --}}
+                <div class="p-4 sm:p-5 bg-white shadow-sm rounded-lg border border-gray-200 border-t-4 border-t-yellow-500">
+                    @include('profile.partials.update-password-form')
                 </div>
+
             </div>
 
         </div>

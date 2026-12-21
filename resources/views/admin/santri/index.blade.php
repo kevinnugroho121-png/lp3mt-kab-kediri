@@ -5,7 +5,7 @@
         {{-- HEADER & FILTER BAR                            --}}
         {{-- ============================================== --}}
         <div class="mb-1 bg-white p-2 rounded-lg border border-gray-600 shadow-sm">
-            <form action="{{ url()->current() }}" method="GET">
+            <form data-live-filter="#santri-results-wrapper" data-live-count="#santri-total-count" action="{{ url()->current() }}" method="GET">
                 {{-- BARIS 1: Judul & Tombol Blangko --}}
                 <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center pb-2 mb-2 border-b border-gray-200 gap-2">
                     <div class="flex items-center gap-2">
@@ -13,7 +13,7 @@
                             Rekap Data Santri
                         </h2>
                         <span class="text-xs bg-green-100 text-green-800 font-bold px-2 py-0.5 rounded-full border border-green-300">
-                            Total: {{ $lembagas->total() }} Lembaga
+                            Total: <span id="santri-total-count">{{ $lembagas->total() }}</span> Lembaga
                         </span>
                     </div>
 
@@ -90,6 +90,7 @@
         {{-- ============================================== --}}
         {{-- TABEL REKAP SANTRI                             --}}
         {{-- ============================================== --}}
+        <div id="santri-results-wrapper" class="transition-opacity duration-150">
         <div class="border border-gray-600 bg-white overflow-hidden rounded shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full text-xs border-collapse">
@@ -136,7 +137,12 @@
                                 </td>
                                 <td class="border border-gray-400 px-3 py-2 text-center">
                                     @if($lembaga->file_skam)
-                                        <a href="{{ route('lembaga.download_santri', $lembaga->id) }}" class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-100 text-emerald-800 border border-emerald-300 rounded text-[10px] font-bold hover:bg-emerald-200 transition">
+                                        @php
+                                            $cleanNamaLembaga = preg_replace('/[^A-Za-z0-9\-\s_]/', '', strtoupper($lembaga->nama_lembaga ?? ''));
+                                            $jenisLembagaUp = strtoupper($lembaga->jenis_lembaga ?? '');
+                                            $namaTampilFile = str_starts_with($cleanNamaLembaga, $jenisLembagaUp) ? $cleanNamaLembaga : trim("{$jenisLembagaUp} {$cleanNamaLembaga}");
+                                        @endphp
+                                        <a href="{{ route('lembaga.download_santri', $lembaga->id) }}" data-filename="DATA SANTRI TERISI - {{ $namaTampilFile }}.xlsx" class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-100 text-emerald-800 border border-emerald-300 rounded text-[10px] font-bold hover:bg-emerald-200 transition">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                                             Unduh Excel
                                         </a>
@@ -184,6 +190,7 @@
         {{-- PAGINATION --}}
         <div class="mt-2 text-xs">
             {{ $lembagas->links() }}
+        </div>
         </div>
 
     </div>

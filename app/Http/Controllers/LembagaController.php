@@ -974,6 +974,47 @@ class LembagaController extends Controller
         return redirect()->route('lembaga.index')->with('success', 'Data lembaga berhasil dihapus');
     }
 
+    public function bulkDestroy(Request $request)
+    {
+        if (Auth::user()->role !== 'admin') {
+            return back()->with('error', 'Akses Ditolak: Hanya Admin yang dapat menghapus data lembaga.');
+        }
+
+        $request->validate([
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:lembagas,id'],
+        ]);
+
+        $lembagas = Lembaga::whereIn('id', $request->ids)->get();
+        $fileFields = [
+            'file_ijop', 'file_skd', 'file_super', 'file_skam',
+            'foto_lembaga', 'foto_nambor', 'foto_bangunan', 'foto_kbm',
+        ];
+
+        $deletedCount = 0;
+        foreach ($lembagas as $lembaga) {
+            foreach ($fileFields as $field) {
+                if ($lembaga->$field && Storage::disk('public')->exists($lembaga->$field)) {
+                    Storage::disk('public')->delete($lembaga->$field);
+                }
+            }
+            $lembaga->delete();
+            $deletedCount++;
+        }
+
+        if ($deletedCount > 0) {
+            DB::table('activity_logs')->insert([
+                'user_id'    => Auth::id(),
+                'nama_user'  => Auth::user()->name,
+                'aksi'       => 'Menghapus Massal Data Lembaga',
+                'target'     => $deletedCount . ' data lembaga',
+                'created_at' => now(),
+            ]);
+        }
+
+        return back()->with('success', $deletedCount . ' data lembaga berhasil dihapus.');
+    }
+
     /**
      * [BARU] Proses Import Data Lembaga via Excel
      */

@@ -36,7 +36,7 @@
         {{-- 1. HEADER & CONTROL BAR (SATU KOTAK KOMPAK)    --}}
         {{-- ============================================== --}}
         <div class="mb-1 bg-white p-1 rounded-lg border border-gray-600 shadow-sm">
-            <form action="{{ url()->current() }}" method="GET"> 
+            <form id="guru-filter-form" action="{{ url()->current() }}" method="GET"> 
                 
                 {{-- BARIS 1: Judul Sejajar & Tombol Aksi --}}
                 <div class="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-0 pb-0 border-b border-gray-200">
@@ -47,7 +47,7 @@
                             {{ $title ?? 'Data Guru' }}
                         </h2>
                         <p class="text-xl text-gray-800 font-bold leading-none mb-0">
-                            TOTAL : <span class="font-bold text-gray-700">{{ $gurus->total() }}</span> GURU
+                            TOTAL : <span id="guru-total-count" class="font-bold text-gray-700">{{ $gurus->total() }}</span> GURU
                         </p>
                     </div>
 
@@ -57,7 +57,7 @@
                     
                     {{-- Tombol Export & Tambah --}}
                     <div class="flex flex-wrap items-center gap-2">
-                        <a href="{{ route('guru.export', request()->all() + ['type' => $filterType ?? 'ALL']) }}" class="inline-flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-md text-sm font-bold shadow-sm gap-1 transition">
+                        <a id="guru-export-link" href="{{ route('guru.export', request()->all() + ['type' => $filterType ?? 'ALL']) }}" class="inline-flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-md text-sm font-bold shadow-sm gap-1 transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                             Download Excel
                         </a>
@@ -232,6 +232,7 @@
         {{-- =========================== --}}
         {{-- 2. TABEL DATA --}}
         {{-- =========================== --}}
+        <div id="guru-results-wrapper" class="transition-opacity duration-150">
         <div class="border border-gray-600 bg-white overflow-hidden">
             <div id="tabelGuruScroll" class="overflow-x-auto">
                 {{-- PERLEBAR TABEL AGAR MUAT BANYAK KOLOM --}}
@@ -421,7 +422,33 @@
                             <th class="border border-gray-600 px-2 text-center w-32">File Rekening</th> 
 
                             {{-- 25. AKSI --}}
-                            <th class="border border-gray-600 px-2 text-center w-40 sticky right-0 bg-gray-100 z-30">Aksi</th>
+                            <th class="border border-gray-600 px-2 text-center w-44 sticky right-0 bg-gray-100 z-30">
+                                {{-- Mode Normal Header --}}
+                                <div id="aksi-header-normal" class="flex items-center justify-center gap-1.5">
+                                    <span>Aksi</span>
+                                    <button type="button" onclick="enterBulkMode()" title="Mode Hapus Banyak"
+                                        class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-red-300 bg-red-50 text-red-600 hover:bg-red-100 transition text-[10px] font-bold uppercase">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                                        <span>Pilih</span>
+                                    </button>
+                                </div>
+                                {{-- Mode Bulk Header --}}
+                                <div id="aksi-header-bulk" class="hidden flex items-center justify-center gap-1.5 py-0.5">
+                                    <label class="inline-flex items-center gap-1 cursor-pointer text-[10px] font-bold text-gray-700 uppercase" title="Pilih semua di halaman ini">
+                                        <input type="checkbox" id="select-all-guru" class="w-3.5 h-3.5 rounded border-gray-400 text-red-600 focus:ring-red-500 cursor-pointer">
+                                        <span>Semua</span>
+                                    </label>
+                                    <button type="button" id="btn-bulk-delete" onclick="submitBulkDelete()"
+                                        class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded border border-red-600 bg-red-600 text-white hover:bg-red-700 cursor-pointer transition text-[10px] font-bold uppercase shadow-xs">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        <span id="bulk-delete-count">0</span>
+                                    </button>
+                                    <button type="button" id="btn-bulk-cancel" onclick="exitBulkMode()" title="Batal pilih banyak"
+                                        class="px-2 py-0.5 rounded border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 transition text-[10px] font-bold uppercase">
+                                        Batal
+                                    </button>
+                                </div>
+                            </th>
                         </tr>
                     </thead>
                     
@@ -679,14 +706,18 @@
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                         </a>
 
-                                        {{-- HAPUS --}}
-                                        <form id="form-delete-{{ $guru->id }}" action="{{ route('guru.destroy', $guru->id) }}" method="POST" class="inline">
+                                        {{-- HAPUS (Atau Checkbox saat Mode Pilih Massal) --}}
+                                        <form id="form-delete-{{ $guru->id }}" action="{{ route('guru.destroy', $guru->id) }}" method="POST" class="inline single-delete-btn">
                                             @csrf
                                             @method('DELETE')
                                             <button type="button" onclick="triggerStatusUpdate('Yakin ingin menghapus data ini beserta file dokumennya?', 'form-delete-{{ $guru->id }}')" class="p-1 bg-red-100 text-red-700 border border-red-300 rounded hover:bg-red-200 transition" title="Hapus Data">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                             </button>
                                         </form>
+
+                                        <label class="bulk-checkbox-wrap hidden inline-flex items-center justify-center p-1 bg-red-50 border border-red-300 rounded cursor-pointer hover:bg-red-100 transition" title="Pilih untuk dihapus">
+                                            <input type="checkbox" value="{{ $guru->id }}" class="guru-checkbox w-4 h-4 rounded border-red-400 text-red-600 focus:ring-red-500 cursor-pointer">
+                                        </label>
                                     </div>
                                 </td>
                             </tr>
@@ -710,6 +741,7 @@
         {{-- PAGINATION --}}
         <div class="mt-2 text-xs">
             {{ $gurus->withQueryString()->links() }}
+        </div>
         </div>
 
     </div>
@@ -771,6 +803,87 @@
             
             // Jalankan saat pertama kali halaman dimuat
             updateDesaFilter();
+
+            // 3. Live Search & Auto-Filter (tanpa perlu klik Cari)
+            const filterForm = document.getElementById('guru-filter-form');
+            const searchInput = filterForm ? filterForm.querySelector('input[name="search"]') : null;
+            const resultsWrapper = document.getElementById('guru-results-wrapper');
+            let guruDebounceTimer = null;
+            let guruAbortController = null;
+
+            async function runGuruLiveFilter() {
+                if (!filterForm || !resultsWrapper) return;
+
+                if (guruAbortController) {
+                    guruAbortController.abort();
+                }
+                guruAbortController = new AbortController();
+
+                const params = new URLSearchParams(new FormData(filterForm));
+                for (const [key, value] of Array.from(params.entries())) {
+                    if (!value) params.delete(key);
+                }
+
+                const queryStr = params.toString();
+                const targetUrl = filterForm.action + (queryStr ? '?' + queryStr : '');
+
+                resultsWrapper.classList.add('opacity-60');
+
+                try {
+                    const response = await fetch(targetUrl, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        signal: guruAbortController.signal
+                    });
+                    if (!response.ok) return;
+
+                    const html = await response.text();
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+
+                    const newWrapper = doc.getElementById('guru-results-wrapper');
+                    const newTotal = doc.getElementById('guru-total-count');
+                    const currentTotal = document.getElementById('guru-total-count');
+                    const exportLink = document.getElementById('guru-export-link');
+
+                    if (newWrapper) {
+                        resultsWrapper.innerHTML = newWrapper.innerHTML;
+                    }
+                    if (newTotal && currentTotal) {
+                        currentTotal.textContent = newTotal.textContent;
+                    }
+                    if (exportLink) {
+                        const exportParams = new URLSearchParams(params);
+                        exportParams.set('type', "{{ $filterType ?? 'ALL' }}");
+                        exportLink.href = "{{ route('guru.export') }}" + '?' + exportParams.toString();
+                    }
+
+                    window.history.replaceState({}, '', targetUrl);
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        console.error('Live filter error:', err);
+                    }
+                } finally {
+                    resultsWrapper.classList.remove('opacity-60');
+                }
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(guruDebounceTimer);
+                    guruDebounceTimer = setTimeout(runGuruLiveFilter, 350);
+                });
+            }
+
+            if (filterForm) {
+                $(filterForm).find('select').on('change', function() {
+                    runGuruLiveFilter();
+                });
+
+                filterForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    clearTimeout(guruDebounceTimer);
+                    runGuruLiveFilter();
+                });
+            }
         });
     </script>
     {{-- ======================================================== --}}
@@ -872,6 +985,93 @@
                     console.error("Gagal: Form dengan ID '" + formId + "' tidak ditemukan.");
                 }
             });
+        }
+    </script>
+
+    <form id="form-bulk-delete" action="{{ route('guru.bulk_destroy') }}" method="POST" class="hidden">
+        @csrf
+        @method('DELETE')
+        <div id="bulk-delete-inputs"></div>
+    </form>
+
+    <script>
+        function syncBulkState() {
+            const selectAll = document.getElementById('select-all-guru');
+            const checkboxes = document.querySelectorAll('.guru-checkbox');
+            const checked = document.querySelectorAll('.guru-checkbox:checked');
+            const btnBulk = document.getElementById('btn-bulk-delete');
+            const btnCancel = document.getElementById('btn-bulk-cancel');
+            const countBadge = document.getElementById('bulk-delete-count');
+            const total = checked.length;
+
+            if (selectAll) {
+                selectAll.checked = checkboxes.length > 0 && total === checkboxes.length;
+                selectAll.indeterminate = total > 0 && total < checkboxes.length;
+            }
+
+            if (!btnBulk || !btnCancel || !countBadge) return;
+
+            countBadge.textContent = total;
+            if (total > 0) {
+                btnBulk.classList.remove('hidden');
+                btnBulk.title = `Hapus ${total} data terpilih`;
+                btnCancel.classList.add('hidden');
+            } else {
+                btnBulk.classList.add('hidden');
+                btnCancel.classList.remove('hidden');
+            }
+        }
+
+        function enterBulkMode() {
+            document.getElementById('aksi-header-normal')?.classList.add('hidden');
+            document.getElementById('aksi-header-bulk')?.classList.remove('hidden');
+            document.querySelectorAll('.single-delete-btn').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.bulk-checkbox-wrap').forEach(el => el.classList.remove('hidden'));
+            syncBulkState();
+        }
+
+        function exitBulkMode() {
+            document.getElementById('aksi-header-bulk')?.classList.add('hidden');
+            document.getElementById('aksi-header-normal')?.classList.remove('hidden');
+            document.querySelectorAll('.bulk-checkbox-wrap').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.single-delete-btn').forEach(el => el.classList.remove('hidden'));
+            document.querySelectorAll('.guru-checkbox').forEach(cb => cb.checked = false);
+            syncBulkState();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const wrapper = document.getElementById('guru-results-wrapper');
+            if (!wrapper) return;
+
+            wrapper.addEventListener('change', function (e) {
+                if (e.target && e.target.id === 'select-all-guru') {
+                    document.querySelectorAll('.guru-checkbox').forEach(cb => cb.checked = e.target.checked);
+                    syncBulkState();
+                } else if (e.target && e.target.classList.contains('guru-checkbox')) {
+                    syncBulkState();
+                }
+            });
+        });
+
+        function submitBulkDelete() {
+            const checked = Array.from(document.querySelectorAll('.guru-checkbox:checked'));
+            if (checked.length === 0) return;
+
+            showConfirmDialog(
+                `Yakin ingin menghapus ${checked.length} data guru terpilih beserta file dokumennya?`,
+                function () {
+                    const container = document.getElementById('bulk-delete-inputs');
+                    container.innerHTML = '';
+                    checked.forEach(cb => {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'ids[]';
+                        input.value = cb.value;
+                        container.appendChild(input);
+                    });
+                    document.getElementById('form-bulk-delete').submit();
+                }
+            );
         }
     </script>
 

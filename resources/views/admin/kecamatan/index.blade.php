@@ -5,46 +5,46 @@
         </h2>
     </x-slot>
 
-    <div class="py-6">
-        <div class="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="py-2">
+        <div class="max-w-[1500px] mx-auto px-2 sm:px-4 lg:px-6">
             
             {{-- HEADER: JUDUL & TOMBOL --}}
-            <div class="flex justify-between items-center mb-4">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-2 bg-white px-3 py-2 rounded-lg border border-gray-300 shadow-xs">
                 {{-- Bagian Kiri: Judul --}}
-                <div>
-                    <h3 class="font-bold text-lg text-black-800">Data Kecamatan & Desa</h3>
+                <div class="flex flex-wrap items-baseline gap-2">
+                    <h3 class="font-bold text-base text-black-800 uppercase tracking-tight">Data Kecamatan & Desa</h3>
                     @if(Auth::user()->role == 'korcam')
-                        <p class="text-xs text-green-600 font-bold">Wilayah Kerja: {{ Auth::user()->kecamatan->nama_kecamatan ?? '-' }}</p>
+                        <span class="text-xs text-green-600 font-bold">Wilayah Kerja: {{ Auth::user()->kecamatan->nama_kecamatan ?? '-' }}</span>
                     @else
-                        <p class="text-xs text-black-500">Kelola data wilayah administratif Kabupaten Kediri</p>
+                        <span class="text-xs text-gray-500 hidden sm:inline">• Kelola data wilayah administratif Kabupaten Kediri</span>
                     @endif
                 </div>
                 
                 {{-- Bagian Kanan: Search & Tambah (HANYA JIKA BUKAN KORCAM) --}}
                 @if(Auth::user()->role != 'korcam')
-                    <div class="flex gap-2">
-                        {{-- SEARCH BOX DENGAN TOMBOL MANUAL --}}
-                        <form action="{{ route('kecamatan.index') }}" method="GET" class="flex items-center gap-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        {{-- SEARCH BOX --}}
+                        <form data-live-filter="#kecamatan-results-wrapper" action="{{ route('kecamatan.index') }}" method="GET" class="flex items-center gap-1">
                             
                             {{-- Input Pencarian --}}
                             <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Kecamatan..." 
-                                   class="w-48 sm:w-64 border border-gray-600 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 shadow-sm h-9">
+                                   class="w-44 sm:w-56 border border-gray-400 rounded-md px-2.5 py-1 text-xs focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 h-8">
                             
                             {{-- Tombol Cari (Biru) --}}
-                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-3 rounded-md text-sm font-bold shadow-sm transition h-9 flex items-center gap-1">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 rounded-md text-xs font-bold shadow-xs transition h-8 flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                                 Cari
                             </button>
 
-                            {{-- Tombol Reset (Selalu Tampil / Standby) --}}
-                            <a href="{{ route('kecamatan.index') }}" class="bg-gray-100 hover:bg-gray-200 text-black-600 px-3 py-1.5 rounded-lg text-sm font-bold transition shadow-sm border border-gray-600">
+                            {{-- Tombol Reset --}}
+                            <a href="{{ route('kecamatan.index') }}" class="bg-red-50 hover:bg-red-100 text-red-600 px-2.5 h-8 rounded-md text-xs font-bold transition border border-red-200 flex items-center">
                                 Reset
                             </a>
                         </form>
 
                         {{-- TOMBOL TAMBAH (Hijau) --}}
-                        <a href="{{ route('kecamatan.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-4 h-9 rounded-md text-sm font-medium flex items-center gap-1 shadow-sm transition ml-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <a href="{{ route('kecamatan.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-3 h-8 rounded-md text-xs font-bold flex items-center gap-1 shadow-xs transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                             Tambah Data
                         </a>
                     </div>
@@ -68,81 +68,77 @@
             @endif
 
             {{-- ================================================================= --}}
-            {{-- [BARU] SISTEM KONTROL ALOKASI KUOTA INDUK (3 KARTU RINGKASAN)     --}}
+            {{-- [BARU] SISTEM KONTROL ALOKASI KUOTA INDUK (3 KARTU KOMPAK)        --}}
             {{-- ================================================================= --}}
             @if(Auth::user()->role != 'korcam')
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-1 mb-1">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                     
                     {{-- KARTU 1: TOTAL PAGU KABUPATEN (INPUT MASTER) --}}
-                    <div class="bg-white rounded-xl border border-gray-300 p-4 shadow-sm flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Pagu Kuota Kabupaten</span>
-                            <span class="p-1.5 bg-blue-50 text-blue-600 rounded-md">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    <div class="bg-white rounded-lg border border-gray-300 px-3 py-2 shadow-xs flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Pagu Kuota Kabupaten</span>
+                            <span class="p-1 bg-blue-50 text-blue-600 rounded">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                             </span>
                         </div>
-                        <form action="{{ route('kecamatan.update_pagu_induk') }}" method="POST" class="flex items-center gap-2 mt-1">
+                        <form action="{{ route('kecamatan.update_pagu_induk') }}" method="POST" class="flex items-center gap-1.5">
                             @csrf
                             <input type="number" name="pagu_induk" value="{{ old('pagu_induk', $totalPagu) }}" min="0" placeholder="0" required
-                                class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-base font-extrabold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-sm transition whitespace-nowrap">
+                                class="w-full border border-gray-300 rounded-md px-2.5 py-1 text-sm font-extrabold text-slate-800 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 h-8">
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-2.5 h-8 rounded-md shadow-xs transition whitespace-nowrap">
                                 Simpan Pagu
                             </button>
                         </form>
-                        <p class="text-[10px] text-slate-400 mt-2 italic">* Angka pagu anggaran resmi Pemkab Kediri</p>
+                        <p class="text-[10px] text-slate-400 mt-1 italic">* Angka pagu anggaran resmi Pemkab Kediri</p>
                     </div>
 
                     {{-- KARTU 2: KUOTA SUDAH TERBAGI --}}
-                    <div class="bg-white rounded-xl border border-gray-300 p-4 shadow-sm flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Kuota Terdistribusi</span>
-                            <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-md">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <div class="bg-white rounded-lg border border-gray-300 px-3 py-2 shadow-xs flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Kuota Terdistribusi</span>
+                            <span class="p-1 bg-emerald-50 text-emerald-600 rounded">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                             </span>
                         </div>
-                        <div>
-                            <p class="text-2xl font-black text-emerald-600">{{ number_format($kuotaTerdistribusi ?? 0) }} <span class="text-xs font-bold text-slate-500">Slot</span></p>
-                            <p class="text-[11px] text-slate-500 mt-1 font-medium">Total jatah yang sudah dibagi ke kecamatan</p>
+                        @php
+                            $persenTerbagi = ($totalPagu > 0) ? min(100, round(($kuotaTerdistribusi / $totalPagu) * 100)) : 0;
+                        @endphp
+                        <div class="flex items-baseline justify-between gap-2">
+                            <p class="text-xl font-black text-emerald-600 leading-tight">{{ number_format($kuotaTerdistribusi ?? 0) }} <span class="text-xs font-bold text-slate-500">Slot</span></p>
+                            <span class="text-[10px] text-slate-500 font-medium">Total dibagi ke kecamatan</span>
                         </div>
-                        <div class="w-full bg-gray-100 rounded-full h-1.5 mt-3 overflow-hidden">
-                            @php
-                                $persenTerbagi = ($totalPagu > 0) ? min(100, round(($kuotaTerdistribusi / $totalPagu) * 100)) : 0;
-                            @endphp
+                        <div class="w-full bg-gray-100 rounded-full h-1.5 mt-1.5 overflow-hidden">
                             <div class="bg-emerald-500 h-1.5 rounded-full" style="width: {{ $persenTerbagi }}%"></div>
                         </div>
                     </div>
 
                     {{-- KARTU 3: SISA KUOTA BELUM DIBAGI --}}
-                    <div class="bg-white rounded-xl border border-gray-300 p-4 shadow-sm flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Sisa Kuota Belum Dibagi</span>
-                            <span class="p-1.5 {{ $sisaKuota < 0 ? 'bg-red-50 text-red-600' : ($sisaKuota == 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600') }} rounded-md">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            </span>
-                        </div>
-                        <div>
-                            <p class="text-2xl font-black {{ $sisaKuota < 0 ? 'text-red-600' : ($sisaKuota == 0 ? 'text-emerald-600' : 'text-amber-600') }}">
-                                {{ number_format($sisaKuota ?? 0) }} <span class="text-xs font-bold text-slate-500">Slot</span>
-                            </p>
-                            @if($sisaKuota == 0)
-                                <p class="text-[11px] text-emerald-600 mt-1 font-bold">✅ Sempurna! Kuota terbagi 100% pas.</p>
-                            @elseif($sisaKuota > 0)
-                                <p class="text-[11px] text-amber-600 mt-1 font-bold">🎯 Masih ada {{ number_format($sisaKuota) }} slot yang siap dialokasikan.</p>
-                            @else
-                                <p class="text-[11px] text-red-600 mt-1 font-bold">⚠️ Over Kuota! Jatah kecamatan melebihi pagu.</p>
-                            @endif
-                        </div>
-                        <div class="mt-2 text-right">
+                    <div class="bg-white rounded-lg border border-gray-300 px-3 py-2 shadow-xs flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Sisa Kuota Belum Dibagi</span>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $sisaKuota < 0 ? 'bg-red-100 text-red-700' : ($sisaKuota == 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700') }}">
                                 {{ $sisaKuota < 0 ? 'Defisit' : ($sisaKuota == 0 ? 'Pas' : 'Tersedia') }}
                             </span>
                         </div>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <p class="text-xl font-black leading-tight {{ $sisaKuota < 0 ? 'text-red-600' : ($sisaKuota == 0 ? 'text-emerald-600' : 'text-amber-600') }}">
+                                {{ number_format($sisaKuota ?? 0) }} <span class="text-xs font-bold text-slate-500">Slot</span>
+                            </p>
+                        </div>
+                        @if($sisaKuota == 0)
+                            <p class="text-[10px] text-emerald-600 mt-1 font-bold">✅ Sempurna! Kuota terbagi 100% pas.</p>
+                        @elseif($sisaKuota > 0)
+                            <p class="text-[10px] text-amber-600 mt-1 font-bold">🎯 Masih ada {{ number_format($sisaKuota) }} slot siap dialokasikan.</p>
+                        @else
+                            <p class="text-[10px] text-red-600 mt-1 font-bold">⚠️ Over Kuota! Jatah kecamatan melebihi pagu.</p>
+                        @endif
                     </div>
 
                 </div>
             @endif
 
             {{-- TABEL ALA EXCEL (BORDERED & COMPACT) --}}
+            <div id="kecamatan-results-wrapper" class="transition-opacity duration-150">
             <div class="bg-white border border-gray-600 overflow-hidden shadow-sm">
                 <table class="w-full text-sm border-collapse">
                     {{-- HEADER --}}
@@ -262,6 +258,7 @@
             {{-- INFORMASI TOTAL DATA (PAGINATION DIHAPUS) --}}
             <div class="mt-2 text-xs text-slate-500 font-semibold">
                 Menampilkan total {{ $kecamatans->count() }} Kecamatan di Kabupaten Kediri
+            </div>
             </div>
 
         </div>

@@ -7,7 +7,7 @@
         {{-- 1. HEADER & CONTROL BAR (SATU KOTAK KOMPAK)    --}}
         {{-- ============================================== --}}
         <div class="mb-1 bg-white p-1 rounded-lg border border-gray-400 shadow-sm">
-            <form action="{{ url()->current() }}" method="GET"> 
+            <form id="lembaga-filter-form" action="{{ url()->current() }}" method="GET"> 
                 
                 {{-- BARIS 1: Judul Sejajar & Tombol Aksi --}}
                 <div class="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-0 pb-0 border-b border-gray-200">
@@ -18,7 +18,7 @@
                             Data Lembaga - Jumlah
                         </h2>
                         <p class="text-xl font-bold text-black-800 uppercase tracking-tight leading-none">
-                        : <span class="font-bold text-black-700">{{ $lembagas->total() }}</span> Lembaga
+                        : <span id="lembaga-total-count" class="font-bold text-black-700">{{ $lembagas->total() }}</span> Lembaga
                         </p>
                         @if(Auth::user()->role == 'korcam')
                             <p class="text-xl text-green-600 font-bold leading-none mb-0 border-l-2 border-gray-300 pl-1">
@@ -29,7 +29,7 @@
                     
                     {{-- Tombol Export & Tambah (Diperkecil sedikit) --}}
                     <div class="flex flex-wrap items-center gap-2">
-                        <a href="{{ route('lembaga.export', request()->all()) }}" class="inline-flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white px-1 py-1 rounded-md text-sm font-bold shadow-sm gap-1 transition">
+                        <a id="lembaga-export-link" href="{{ route('lembaga.export', request()->all()) }}" class="inline-flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white px-1 py-1 rounded-md text-sm font-bold shadow-sm gap-1 transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                             Download Excel
                         </a>
@@ -204,6 +204,7 @@
         {{-- =========================== --}}
         {{-- 3. TABEL DATA (FULL COLUMN) --}}
         {{-- =========================== --}}
+        <div id="lembaga-results-wrapper" class="transition-opacity duration-150">
         <div class="border border-gray-400 bg-white overflow-hidden shadow-sm rounded-lg">
             <div class="overflow-x-auto">
                 <table class="w-full text-xs border-collapse min-w-[1200px]"> {{-- Min width agar bisa scroll horizontal --}}
@@ -227,7 +228,37 @@
                             <th class="border-r border-gray-400 px-3 text-center w-36 bg-purple-50">SPTJM dan SK AKTIF MENGAJAR</th>
                             <th class="border-r border-gray-400 px-3 text-center w-32 bg-emerald-50">Data Santri/Murid (format excel)</th>
                             
-                            <th class="border-l border-gray-400 px-2 text-center w-24 sticky right-0 bg-gray-100 z-10">Aksi</th>
+                            <th class="border-l border-gray-400 px-1.5 text-center w-24 sticky right-0 bg-gray-100 z-10">
+                                @if(Auth::user()->role == 'admin')
+                                    {{-- Mode Normal Header --}}
+                                    <div id="lembaga-aksi-normal" class="flex flex-col items-center justify-center gap-1 py-1">
+                                        <span>Aksi</span>
+                                        <button type="button" onclick="enterLembagaBulkMode()" title="Mode Hapus Banyak"
+                                            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-red-300 bg-red-50 text-red-600 hover:bg-red-100 transition text-[10px] font-bold normal-case">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                                            <span>PILIH</span>
+                                        </button>
+                                    </div>
+                                    {{-- Mode Bulk Header (selalu 2 kontrol: Semua + Batal saat 0, atau Semua + Hapus saat >= 1) --}}
+                                    <div id="lembaga-aksi-bulk" class="hidden flex flex-col items-center justify-center gap-1 py-1">
+                                        <label class="inline-flex items-center gap-1 cursor-pointer text-[10px] font-bold text-gray-700 normal-case" title="Pilih semua di halaman ini">
+                                            <input type="checkbox" id="select-all-lembaga" class="w-3.5 h-3.5 rounded border-gray-400 text-red-600 focus:ring-red-500 cursor-pointer">
+                                            <span>SEMUA</span>
+                                        </label>
+                                        <button type="button" id="btn-lembaga-bulk-delete" onclick="submitLembagaBulkDelete()"
+                                            class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded border border-red-600 bg-red-600 text-white hover:bg-red-700 cursor-pointer transition text-[10px] font-bold normal-case shadow-xs">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                            <span id="lembaga-bulk-count">0</span>
+                                        </button>
+                                        <button type="button" id="btn-lembaga-bulk-cancel" onclick="exitLembagaBulkMode()" title="Batal pilih banyak"
+                                            class="px-2 py-0.5 rounded border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 transition text-[10px] font-bold normal-case">
+                                            BATAL
+                                        </button>
+                                    </div>
+                                @else
+                                    Aksi
+                                @endif
+                            </th>
                         </tr>
                     </thead>
                     
@@ -536,9 +567,14 @@
 
                                 {{-- 10. BERKAS BARU: DATA SANTRI / MURID (EXCEL) --}}
                                 <td class="border-r border-gray-400 py-1 text-center align-top bg-emerald-50/30">
+                                    @php
+                                        $cleanNamaLembaga = preg_replace('/[^A-Za-z0-9\-\s_]/', '', strtoupper($lembaga->nama_lembaga ?? ''));
+                                        $jenisLembagaUp = strtoupper($lembaga->jenis_lembaga ?? '');
+                                        $namaTampilFile = str_starts_with($cleanNamaLembaga, $jenisLembagaUp) ? $cleanNamaLembaga : trim("{$jenisLembagaUp} {$cleanNamaLembaga}");
+                                    @endphp
                                     <div class="flex flex-col items-center gap-1">
                                         @if($lembaga->file_skam)
-                                            <a href="{{ route('lembaga.download_santri', $lembaga->id) }}" class="flex items-center gap-1 text-emerald-700 text-[10px] font-bold bg-emerald-50 px-2 py-1 rounded border border-emerald-300 hover:bg-emerald-600 hover:text-white transition shadow-sm" title="Unduh File Excel Santri Milik Lembaga Ini">
+                                            <a href="{{ route('lembaga.download_santri', $lembaga->id) }}" data-filename="DATA SANTRI TERISI - {{ $namaTampilFile }}.xlsx" class="flex items-center gap-1 text-emerald-700 text-[10px] font-bold bg-emerald-50 px-2 py-1 rounded border border-emerald-300 hover:bg-emerald-600 hover:text-white transition shadow-sm" title="Unduh File Excel Santri Milik Lembaga Ini">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg> Unduh Excel
                                             </a>
                                         @else
@@ -554,7 +590,7 @@
                                         <span class="text-[9px] font-bold px-1.5 py-0.5 rounded {{ $badgeSkam }}">{{ $lembaga->status_skam ?? 'Pending' }}</span>
 
                                         {{-- Link Unduh Format Blangko Kosong --}}
-                                        <a href="{{ route('lembaga.template_santri', ['lembaga_id' => $lembaga->id]) }}" class="mt-0.5 inline-flex items-center gap-0.5 text-[8px] font-bold text-emerald-700 hover:text-emerald-900 underline hover:no-underline tracking-tighter" title="Unduh format master santri untuk {{ $lembaga->nama_lembaga }}">
+                                        <a href="{{ route('lembaga.template_santri', ['lembaga_id' => $lembaga->id]) }}" data-filename="BLANGKO KOSONG SANTRI - {{ $namaTampilFile }}.xlsx" class="mt-0.5 inline-flex items-center gap-0.5 text-[8px] font-bold text-emerald-700 hover:text-emerald-900 underline hover:no-underline tracking-tighter" title="Unduh format master santri untuk {{ $lembaga->nama_lembaga }}">
                                             📥 Template Kosong
                                         </a>
                                     </div>
@@ -583,14 +619,17 @@
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                         </a>
 
-                                        {{-- 4. Tombol HAPUS (Sampah) - HANYA ADMIN --}}
+                                        {{-- 4. Tombol HAPUS (Sampah) / Checkbox Mode Pilih - HANYA ADMIN --}}
                                         @if(Auth::user()->role == 'admin')
-                                            <form id="form-delete-lembaga-{{ $lembaga->id }}" action="{{ route('lembaga.destroy', $lembaga->id) }}" method="POST" class="w-full">
+                                            <form id="form-delete-lembaga-{{ $lembaga->id }}" action="{{ route('lembaga.destroy', $lembaga->id) }}" method="POST" class="w-full lembaga-single-delete">
                                                 @csrf @method('DELETE')
                                                 <button type="button" onclick="triggerStatusUpdate('Yakin hapus lembaga ini beserta dokumennya?', 'form-delete-lembaga-{{ $lembaga->id }}')" class="flex items-center justify-center w-full p-1.5 bg-red-100 text-red-600 rounded hover:bg-red-200 transition border border-red-200" title="Hapus">
                                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                                 </button>
                                             </form>
+                                            <label class="lembaga-bulk-wrap hidden flex items-center justify-center w-full p-1 bg-red-50 border border-red-300 rounded cursor-pointer hover:bg-red-100 transition" title="Pilih untuk dihapus">
+                                                <input type="checkbox" value="{{ $lembaga->id }}" class="lembaga-checkbox w-3.5 h-3.5 rounded border-red-400 text-red-600 focus:ring-red-500 cursor-pointer">
+                                            </label>
                                         @endif
                                         
                                     </div>
@@ -605,6 +644,7 @@
         </div>
         
         <div class="mt-4">{{ $lembagas->withQueryString()->links() }}</div>
+        </div>
     </div>
 
     {{-- ========================================== --}}
@@ -669,6 +709,86 @@
             
             // Jalankan saat pertama kali halaman dimuat
             updateDesaFilter();
+
+            // 3. Live Search & Auto-Filter (tanpa perlu klik Cari)
+            const filterForm = document.getElementById('lembaga-filter-form');
+            const searchInput = filterForm ? filterForm.querySelector('input[name="search"]') : null;
+            const resultsWrapper = document.getElementById('lembaga-results-wrapper');
+            let lembagaDebounceTimer = null;
+            let lembagaAbortController = null;
+
+            async function runLembagaLiveFilter() {
+                if (!filterForm || !resultsWrapper) return;
+
+                if (lembagaAbortController) {
+                    lembagaAbortController.abort();
+                }
+                lembagaAbortController = new AbortController();
+
+                const params = new URLSearchParams(new FormData(filterForm));
+                for (const [key, value] of Array.from(params.entries())) {
+                    if (!value) params.delete(key);
+                }
+
+                const queryStr = params.toString();
+                const targetUrl = filterForm.action + (queryStr ? '?' + queryStr : '');
+
+                resultsWrapper.classList.add('opacity-60');
+
+                try {
+                    const response = await fetch(targetUrl, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        signal: lembagaAbortController.signal
+                    });
+                    if (!response.ok) return;
+
+                    const html = await response.text();
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+
+                    const newWrapper = doc.getElementById('lembaga-results-wrapper');
+                    const newTotal = doc.getElementById('lembaga-total-count');
+                    const currentTotal = document.getElementById('lembaga-total-count');
+                    const exportLink = document.getElementById('lembaga-export-link');
+
+                    if (newWrapper) {
+                        resultsWrapper.innerHTML = newWrapper.innerHTML;
+                    }
+                    if (newTotal && currentTotal) {
+                        currentTotal.textContent = newTotal.textContent;
+                    }
+                    if (exportLink) {
+                        const baseExport = "{{ route('lembaga.export') }}";
+                        exportLink.href = baseExport + (queryStr ? '?' + queryStr : '');
+                    }
+
+                    window.history.replaceState({}, '', targetUrl);
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        console.error('Live filter error:', err);
+                    }
+                } finally {
+                    resultsWrapper.classList.remove('opacity-60');
+                }
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(lembagaDebounceTimer);
+                    lembagaDebounceTimer = setTimeout(runLembagaLiveFilter, 350);
+                });
+            }
+
+            if (filterForm) {
+                $(filterForm).find('select').on('change', function() {
+                    runLembagaLiveFilter();
+                });
+
+                filterForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    clearTimeout(lembagaDebounceTimer);
+                    runLembagaLiveFilter();
+                });
+            }
         });
 
         
@@ -834,6 +954,95 @@
             });
         }
     </script>
+
+    @if(Auth::user()->role == 'admin')
+        <form id="form-lembaga-bulk-delete" action="{{ route('lembaga.bulk_destroy') }}" method="POST" class="hidden">
+            @csrf
+            @method('DELETE')
+            <div id="lembaga-bulk-inputs"></div>
+        </form>
+
+        <script>
+            function syncLembagaBulkState() {
+                const selectAll = document.getElementById('select-all-lembaga');
+                const checkboxes = document.querySelectorAll('.lembaga-checkbox');
+                const checked = document.querySelectorAll('.lembaga-checkbox:checked');
+                const btnBulk = document.getElementById('btn-lembaga-bulk-delete');
+                const btnCancel = document.getElementById('btn-lembaga-bulk-cancel');
+                const countBadge = document.getElementById('lembaga-bulk-count');
+                const total = checked.length;
+
+                if (selectAll) {
+                    selectAll.checked = checkboxes.length > 0 && total === checkboxes.length;
+                    selectAll.indeterminate = total > 0 && total < checkboxes.length;
+                }
+
+                if (!btnBulk || !btnCancel || !countBadge) return;
+
+                countBadge.textContent = total;
+                if (total > 0) {
+                    btnBulk.classList.remove('hidden');
+                    btnBulk.title = `Hapus ${total} lembaga terpilih`;
+                    btnCancel.classList.add('hidden');
+                } else {
+                    btnBulk.classList.add('hidden');
+                    btnCancel.classList.remove('hidden');
+                }
+            }
+
+            function enterLembagaBulkMode() {
+                document.getElementById('lembaga-aksi-normal')?.classList.add('hidden');
+                document.getElementById('lembaga-aksi-bulk')?.classList.remove('hidden');
+                document.querySelectorAll('.lembaga-single-delete').forEach(el => el.classList.add('hidden'));
+                document.querySelectorAll('.lembaga-bulk-wrap').forEach(el => el.classList.remove('hidden'));
+                syncLembagaBulkState();
+            }
+
+            function exitLembagaBulkMode() {
+                document.getElementById('lembaga-aksi-bulk')?.classList.add('hidden');
+                document.getElementById('lembaga-aksi-normal')?.classList.remove('hidden');
+                document.querySelectorAll('.lembaga-bulk-wrap').forEach(el => el.classList.add('hidden'));
+                document.querySelectorAll('.lembaga-single-delete').forEach(el => el.classList.remove('hidden'));
+                document.querySelectorAll('.lembaga-checkbox').forEach(cb => cb.checked = false);
+                syncLembagaBulkState();
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const wrapper = document.getElementById('lembaga-results-wrapper');
+                if (!wrapper) return;
+
+                wrapper.addEventListener('change', function (e) {
+                    if (e.target && e.target.id === 'select-all-lembaga') {
+                        document.querySelectorAll('.lembaga-checkbox').forEach(cb => cb.checked = e.target.checked);
+                        syncLembagaBulkState();
+                    } else if (e.target && e.target.classList.contains('lembaga-checkbox')) {
+                        syncLembagaBulkState();
+                    }
+                });
+            });
+
+            function submitLembagaBulkDelete() {
+                const checked = Array.from(document.querySelectorAll('.lembaga-checkbox:checked'));
+                if (checked.length === 0) return;
+
+                showConfirmDialog(
+                    `Yakin ingin menghapus ${checked.length} data lembaga terpilih beserta seluruh dokumen & fotonya?`,
+                    function () {
+                        const container = document.getElementById('lembaga-bulk-inputs');
+                        container.innerHTML = '';
+                        checked.forEach(cb => {
+                            const input = document.createElement('input');
+                            input.type = 'hidden';
+                            input.name = 'ids[]';
+                            input.value = cb.value;
+                            container.appendChild(input);
+                        });
+                        document.getElementById('form-lembaga-bulk-delete').submit();
+                    }
+                );
+            }
+        </script>
+    @endif
 
 
 

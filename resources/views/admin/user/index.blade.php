@@ -20,7 +20,7 @@
                     {{-- 💾 TOMBOL BACKUP DATABASE (FLEX UNTUK SIDANG) --}}
                     <form id="form-backup-db" action="{{ route('backup.database') }}" method="POST" class="inline">
                         @csrf
-                        <button type="button" onclick="triggerStatusUpdate('Proses ini akan mengunduh seluruh database sistem. Lanjutkan?', 'form-backup-db')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium flex items-center gap-2 shadow-sm transition">
+                        <button type="button" onclick="backupDatabaseWithPicker()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium flex items-center gap-2 shadow-sm transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                             Backup Database
                         </button>
@@ -54,7 +54,7 @@
             {{-- 1. [BARU] PANEL FILTER PINTAR --}}
             {{-- ================================================= --}}
             <div class="bg-white p-1 rounded-t-xl border-t border-l border-r border-gray-600 shadow-sm">
-                <form action="{{ route('user.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                <form data-live-filter="#user-results-wrapper" action="{{ route('user.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                     
                     {{-- Pencarian Nama/Email --}}
                     <div class="md:col-span-3">
@@ -96,6 +96,7 @@
             {{-- ================================================= --}}
             {{-- 2. TABEL DATA & INTELIJEN SESI --}}
             {{-- ================================================= --}}
+            <div id="user-results-wrapper" class="transition-opacity duration-150">
             <div class="bg-white border border-gray-600 overflow-hidden shadow-sm rounded-b-xl">
 
 
@@ -216,6 +217,7 @@
             </div>
             
             <div class="mt-4">{{ $users->withQueryString()->links() }}</div>
+            </div>
         </div>
     </div>
 
@@ -273,6 +275,52 @@
                     formToSubmit.submit();
                 } else {
                     console.error("Gagal: Form dengan ID '" + formId + "' tidak ditemukan.");
+                }
+            });
+        }
+
+        function backupDatabaseWithPicker() {
+            showConfirmDialog('Proses ini akan mengunduh seluruh database sistem. Lanjutkan?', async function() {
+                const form = document.getElementById('form-backup-db');
+                if (!form) return;
+
+                if (!('showSaveFilePicker' in window)) {
+                    form.submit();
+                    return;
+                }
+
+                const today = new Date().toISOString().slice(0, 10);
+                try {
+                    const fileHandle = await window.showSaveFilePicker({
+                        suggestedName: `Backup_DB_LP3MT_${today}.sql`,
+                        types: [{ description: 'SQL Backup', accept: { 'application/sql': ['.sql'] } }]
+                    });
+
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        credentials: 'same-origin'
+                    });
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                    const blob = await response.blob();
+                    const writable = await fileHandle.createWritable();
+                    await writable.write(blob);
+                    await writable.close();
+
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Backup Berhasil!',
+                            text: `File "${fileHandle.name}" berhasil disimpan.`,
+                            showConfirmButton: false,
+                            timer: 2200,
+                            timerProgressBar: true
+                        });
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                    form.submit();
                 }
             });
         }

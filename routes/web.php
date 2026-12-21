@@ -275,6 +275,7 @@ Route::middleware(['auth', 'role:admin,verifikator,korcam'])->prefix('admin')->g
     
     // [BARU] Rute Hapus Dokumen Fisik PDF & Foto Lembaga Instan
     Route::delete('/lembaga/{id}/delete-file/{type}', [LembagaController::class, 'deleteFile'])->name('lembaga.delete_file');
+    Route::delete('/lembaga/bulk-destroy', [LembagaController::class, 'bulkDestroy'])->name('lembaga.bulk_destroy');
     
     Route::resource('lembaga', LembagaController::class);
 
@@ -295,6 +296,7 @@ Route::middleware(['auth', 'role:admin,verifikator,korcam'])->prefix('admin')->g
     
     // [BARU] Rute Hapus Dokumen Fisik Tunggal Instan
     Route::delete('/guru/{id}/delete-file/{type}', [GuruController::class, 'deleteFile'])->name('guru.delete_file');
+    Route::delete('/guru/bulk-destroy', [GuruController::class, 'bulkDestroy'])->name('guru.bulk_destroy');
     
     Route::resource('guru', GuruController::class);
 

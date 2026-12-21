@@ -56,12 +56,12 @@
                     </a>
 
                     {{-- 2. MENU UTAMA (SAMA UNTUK SEMUA ROLE KECUALI WILAYAH & USER) --}}
-                    <div class="flex-1 flex items-center justify-start overflow-x-auto hide-scroll px-4 py-2">
-                        <div class="flex items-center gap-2"> 
+                    <div class="flex-1 flex items-center justify-start overflow-x-auto hide-scroll px-2 py-2">
+                        <div class="flex items-center gap-1"> 
                             
                             {{-- A. DASHBOARD (SEMUA ROLE) --}}
                             <a href="{{ route('dashboard') }}" 
-                               class="flex items-center justify-center h-12 px-5 rounded-lg transition-all duration-200 border border-transparent
+                               class="flex items-center justify-center h-12 px-3 rounded-lg transition-all duration-200 border border-transparent whitespace-nowrap
                                {{ request()->routeIs('dashboard') ? 'bg-green-50 text-green-700 border-green-200 shadow-sm' : 'text-black-500 hover:bg-gray-50 hover:text-green-700' }}">
                                <span class="text-sm font-bold">DASHBOARD</span>
                             </a>
@@ -69,26 +69,27 @@
                             {{-- B. DATA WILAYAH (HANYA ADMIN PUSAT) --}}
                             @if(Auth::user()->role == 'admin')
                                 <a href="{{ route('kecamatan.index') }}" 
-                                   class="flex items-center justify-center h-12 px-4 rounded-lg transition-all duration-200 border border-transparent
+                                   class="flex flex-col items-center justify-center h-12 px-2.5 lg:px-3 rounded-lg transition-all duration-200 border border-transparent leading-none whitespace-nowrap
                                    {{ request()->routeIs('kecamatan.*', 'desa.*') ? 'bg-green-50 text-green-700 border-green-200 shadow-sm font-bold' : 'text-black-500 hover:bg-gray-50 hover:text-green-700 font-medium' }}">
-                                   <span class="text-sm font-bold">DATA WILAYAH</span>
+                                   <span class="text-[10px] font-medium uppercase tracking-wide opacity-70 mb-0.5">DATA</span>
+                                   <span class="text-sm font-bold">WILAYAH</span>
                                 </a>
 
                                 {{-- DIVIDER --}}
-                                <div class="h-8 w-px bg-gray-200 mx-1"></div>
+                                <div class="h-8 w-px bg-gray-200 mx-1 shrink-0"></div>
                             @endif
 
                             {{-- C. DATA LEMBAGA (SEMUA ROLE) --}}
                             <a href="{{ route('lembaga.index') }}" 
-                               class="flex flex-col items-center justify-center h-12 px-4 rounded-lg transition-all duration-200 border border-transparent leading-none
+                               class="flex flex-col items-center justify-center h-12 px-2.5 lg:px-3 rounded-lg transition-all duration-200 border border-transparent leading-none whitespace-nowrap
                                {{ request()->routeIs('lembaga.*') ? 'bg-green-50 text-green-700 border-green-200 shadow-sm' : 'text-black-500 hover:bg-gray-50 hover:text-green-700' }}">
-                               <span class="text-[10px] font-medium uppercase tracking-wide opacity-80 mb-0.5">DATA</span>
+                               <span class="text-[10px] font-medium uppercase tracking-wide opacity-70 mb-0.5">DATA</span>
                                <span class="text-sm font-bold">LEMBAGA</span>
                             </a>
 
                             {{-- D. GURU MADIN (SEMUA ROLE) --}}
                             <a href="{{ route('guru.madin') }}" 
-                               class="flex flex-col items-center justify-center h-12 px-4 rounded-lg transition-all duration-200 border border-transparent leading-none
+                               class="flex flex-col items-center justify-center h-12 px-2.5 lg:px-3 rounded-lg transition-all duration-200 border border-transparent leading-none whitespace-nowrap
                                {{ request()->routeIs('guru.madin') ? 'bg-green-50 text-green-700 border-green-200 shadow-sm font-bold' : 'text-black-500 hover:bg-gray-50 hover:text-green-700 font-medium' }}">
                                <span class="text-[10px] font-medium uppercase tracking-wide opacity-70 mb-0.5">GURU</span>
                                <span class="text-sm font-bold">MADIN</span>
@@ -96,7 +97,7 @@
 
                             {{-- E. GURU TPQ (SEMUA ROLE) --}}
                             <a href="{{ route('guru.tpq') }}" 
-                               class="flex flex-col items-center justify-center h-12 px-4 rounded-lg transition-all duration-200 border border-transparent leading-none
+                               class="flex flex-col items-center justify-center h-12 px-2.5 lg:px-3 rounded-lg transition-all duration-200 border border-transparent leading-none whitespace-nowrap
                                {{ request()->routeIs('guru.tpq') ? 'bg-green-50 text-green-700 border-green-200 shadow-sm font-bold' : 'text-black-500 hover:bg-gray-50 hover:text-green-700 font-medium' }}">
                                <span class="text-[10px] font-medium uppercase tracking-wide opacity-70 mb-0.5">GURU</span>
                                <span class="text-sm font-bold">TPQ</span>
@@ -104,7 +105,7 @@
 
                             {{-- F. GURU PONPES (SEMUA ROLE) --}}
                             <a href="{{ route('guru.ponpes') }}" 
-                               class="flex flex-col items-center justify-center h-12 px-4 rounded-lg transition-all duration-200 border border-transparent leading-none
+                               class="flex flex-col items-center justify-center h-12 px-2.5 lg:px-3 rounded-lg transition-all duration-200 border border-transparent leading-none whitespace-nowrap
                                {{ request()->routeIs('guru.ponpes') ? 'bg-green-50 text-green-700 border-green-200 shadow-sm font-bold' : 'text-black-500 hover:bg-gray-50 hover:text-green-700 font-medium' }}">
                                <span class="text-[10px] font-medium uppercase tracking-wide opacity-70 mb-0.5">GURU</span>
                                <span class="text-sm font-bold">PONPES</span>
@@ -112,45 +113,45 @@
 
                             {{-- G. SEMUA GURU (SEMUA ROLE) --}}
                             <a href="{{ route('guru.index') }}" 
-                               class="flex flex-col items-center justify-center h-12 px-4 rounded-lg transition-all duration-200 border border-transparent leading-none
+                               class="flex flex-col items-center justify-center h-12 px-2.5 lg:px-3 rounded-lg transition-all duration-200 border border-transparent leading-none whitespace-nowrap
                                {{ request()->routeIs('guru.index') ? 'bg-green-50 text-green-700 border-green-200 shadow-sm' : 'text-black-500 hover:bg-gray-50 hover:text-green-700 font-medium' }}">
-                               <span class="text-[10px] font-medium uppercase tracking-wide opacity-80 mb-0.5">Semua</span>
+                               <span class="text-[10px] font-medium uppercase tracking-wide opacity-70 mb-0.5">SEMUA</span>
                                <span class="text-sm font-bold">GURU</span>
                             </a>
 
                             {{-- [BARU] SEMUA SANTRI / MURID --}}
                             <a href="{{ route('santri.index') }}" 
-                               class="flex flex-col items-center justify-center h-12 px-4 rounded-lg transition-all duration-200 border border-transparent leading-none
+                               class="flex flex-col items-center justify-center h-12 px-2.5 lg:px-3 rounded-lg transition-all duration-200 border border-transparent leading-none whitespace-nowrap
                                {{ request()->routeIs('santri.*') ? 'bg-green-50 text-green-700 border-green-200 shadow-sm' : 'text-black-500 hover:bg-gray-50 hover:text-green-700 font-medium' }}">
-                               <span class="text-[10px] font-medium uppercase tracking-wide opacity-80 mb-0.5">MENU</span>
+                               <span class="text-[10px] font-medium uppercase tracking-wide opacity-70 mb-0.5">DATA</span>
                                <span class="text-sm font-bold">SANTRI</span>
                             </a>
 
                             {{-- H. INSENTIF (SEMUA ROLE) --}}
                             <a href="{{ route('guru.insentif') }}" 
-                               class="flex flex-col items-center justify-center h-12 px-4 rounded-lg transition-all duration-200 border border-transparent leading-none
+                               class="flex flex-col items-center justify-center h-12 px-2.5 lg:px-3 rounded-lg transition-all duration-200 border border-transparent leading-none whitespace-nowrap
                                {{ request()->routeIs('guru.insentif') ? 'bg-green-50 text-green-700 border-green-200 shadow-sm font-bold' : 'text-black-500 hover:bg-gray-50 hover:text-green-700 font-medium' }}">
-                               <span class="text-[10px] font-medium uppercase tracking-wide opacity-70 mb-0.5">MENU</span>
+                               <span class="text-[10px] font-medium uppercase tracking-wide opacity-70 mb-0.5">DATA</span>
                                <span class="text-sm font-bold flex items-center gap-1">INSENTIF</span>
                             </a>
 
                             {{-- I. MANAJEMEN USER & GALERI FOTO --}}
                             @if(Auth::user()->role == 'admin' || Auth::user()->role == 'verifikator' || Auth::user()->role == 'superadmin')
                                 {{-- DIVIDER --}}
-                                <div class="h-8 w-px bg-gray-200 mx-1"></div>
+                                <div class="h-8 w-px bg-gray-200 mx-1 shrink-0"></div>
                                 
                                 <a href="{{ route('user.index') }}" 
-                                   class="flex flex-col items-center justify-center h-12 px-4 rounded-lg transition-all duration-200 border border-transparent leading-none
+                                   class="flex flex-col items-center justify-center h-12 px-2.5 lg:px-3 rounded-lg transition-all duration-200 border border-transparent leading-none whitespace-nowrap
                                    {{ request()->routeIs('user.*') ? 'bg-blue-50 text-blue-700 border-blue-200 shadow-sm' : 'text-black-500 hover:bg-blue-50 hover:text-blue-700' }}">
-                                   <span class="text-[10px] font-medium uppercase tracking-wide opacity-80 mb-0.5">MANAJEMEN</span>
+                                   <span class="text-[10px] font-medium uppercase tracking-wide opacity-70 mb-0.5">MANAJEMEN</span>
                                    <span class="text-sm font-bold">USER</span>
                                 </a>
 
                                 {{-- J. [BARU] MENU GALERI DOKUMENTASI --}}
                                 <a href="{{ route('dokumentasi.index') }}" 
-                                   class="flex flex-col items-center justify-center h-12 px-4 rounded-lg transition-all duration-200 border border-transparent leading-none
+                                   class="flex flex-col items-center justify-center h-12 px-2.5 lg:px-3 rounded-lg transition-all duration-200 border border-transparent leading-none whitespace-nowrap
                                    {{ request()->routeIs('dokumentasi.*') ? 'bg-blue-50 text-blue-700 border-blue-200 shadow-sm' : 'text-black-500 hover:bg-blue-50 hover:text-blue-700' }}">
-                                   <span class="text-[10px] font-medium uppercase tracking-wide opacity-80 mb-0.5">GALERI</span>
+                                   <span class="text-[10px] font-medium uppercase tracking-wide opacity-70 mb-0.5">GALERI</span>
                                    <span class="text-sm font-bold">FOTO</span>
                                 </a>
                             @endif
@@ -222,6 +223,189 @@
 
     <script>
         requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('is-booting')));
+
+        // Global Save-As File Manager Picker untuk tombol download/export
+        (function () {
+            if (!('showSaveFilePicker' in window)) return;
+
+            function guessFileMeta(anchor, urlObj) {
+                const path = urlObj.pathname.toLowerCase();
+                const today = new Date().toISOString().slice(0, 10);
+                let name = anchor.getAttribute('data-filename') || anchor.getAttribute('download') || '';
+
+                if (!name) {
+                    if (path.includes('guru/export-excel')) {
+                        const type = (urlObj.searchParams.get('type') || 'SEMUA').toUpperCase();
+                        name = `Data_Guru_${type}_LP3MT_${today}.xlsx`;
+                    } else if (path.includes('lembaga/export-excel')) {
+                        name = `Data_Lembaga_LP3MT_${today}.xlsx`;
+                    } else if (path.includes('download-santri')) {
+                        name = `Data_Santri_Lembaga_${today}.xlsx`;
+                    } else if (path.includes('template-santri')) {
+                        name = `Template_Santri_LP3MT_${today}.xlsx`;
+                    } else {
+                        const lastSeg = urlObj.pathname.split('/').pop();
+                        name = lastSeg && lastSeg.includes('.') ? decodeURIComponent(lastSeg) : `Download_${today}`;
+                    }
+                }
+
+                const ext = name.includes('.') ? '.' + name.split('.').pop().toLowerCase() : '.xlsx';
+                const mimeMap = {
+                    '.xlsx': { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] },
+                    '.xls':  { 'application/vnd.ms-excel': ['.xls'] },
+                    '.csv':  { 'text/csv': ['.csv'] },
+                    '.pdf':  { 'application/pdf': ['.pdf'] },
+                    '.zip':  { 'application/zip': ['.zip'] },
+                    '.sql':  { 'application/sql': ['.sql'] },
+                    '.docx': { 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'] }
+                };
+
+                return {
+                    suggestedName: name,
+                    accept: mimeMap[ext] || { 'application/octet-stream': [ext] }
+                };
+            }
+
+            function isDownloadLink(anchor, urlObj) {
+                if (anchor.hasAttribute('download')) return true;
+                const path = urlObj.pathname.toLowerCase();
+                if (
+                    path.includes('export-excel') ||
+                    path.includes('download-santri') ||
+                    path.includes('template-santri') ||
+                    path.includes('/backup/download')
+                ) {
+                    return true;
+                }
+                return /\.(xlsx|xls|csv|zip|sql|docx|doc)$/i.test(path);
+            }
+
+            document.addEventListener('click', async function (e) {
+                const anchor = e.target.closest('a[href]');
+                if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('onclick')) return;
+
+                let urlObj;
+                try {
+                    urlObj = new URL(anchor.href, window.location.origin);
+                } catch (_) {
+                    return;
+                }
+
+                if (urlObj.origin !== window.location.origin || !isDownloadLink(anchor, urlObj)) return;
+
+                e.preventDefault();
+                const meta = guessFileMeta(anchor, urlObj);
+
+                try {
+                    const fileHandle = await window.showSaveFilePicker({
+                        suggestedName: meta.suggestedName,
+                        types: [{ description: 'File Unduhan', accept: meta.accept }]
+                    });
+
+                    const originalHtml = anchor.innerHTML;
+                    anchor.classList.add('pointer-events-none', 'opacity-70');
+
+                    try {
+                        const response = await fetch(anchor.href, { credentials: 'same-origin' });
+                        if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                        const blob = await response.blob();
+                        const writable = await fileHandle.createWritable();
+                        await writable.write(blob);
+                        await writable.close();
+
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Berhasil Disimpan!',
+                                text: `File "${fileHandle.name}" berhasil diunduh.`,
+                                showConfirmButton: false,
+                                timer: 2200,
+                                timerProgressBar: true
+                            });
+                        }
+                    } finally {
+                        anchor.innerHTML = originalHtml;
+                        anchor.classList.remove('pointer-events-none', 'opacity-70');
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return; // User klik Cancel di File Manager
+                    window.location.href = anchor.href; // Fallback jika gagal
+                }
+            });
+        })();
+
+        // Global Live Search & Auto-Filter untuk form dengan atribut data-live-filter
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('form[data-live-filter]').forEach(function (form) {
+                const targetSel = form.getAttribute('data-live-filter');
+                const countSel = form.getAttribute('data-live-count');
+                const wrapper = document.querySelector(targetSel);
+                if (!wrapper) return;
+
+                let debounceTimer = null;
+                let abortController = null;
+
+                async function runFilter() {
+                    if (abortController) abortController.abort();
+                    abortController = new AbortController();
+
+                    const params = new URLSearchParams(new FormData(form));
+                    for (const [k, v] of Array.from(params.entries())) {
+                        if (!v) params.delete(k);
+                    }
+
+                    const qs = params.toString();
+                    const url = form.action + (qs ? '?' + qs : '');
+                    wrapper.classList.add('opacity-60');
+
+                    try {
+                        const res = await fetch(url, {
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                            signal: abortController.signal
+                        });
+                        if (!res.ok) return;
+
+                        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+                        const newWrapper = doc.querySelector(targetSel);
+                        if (newWrapper) wrapper.innerHTML = newWrapper.innerHTML;
+
+                        if (countSel) {
+                            const curCount = document.querySelector(countSel);
+                            const newCount = doc.querySelector(countSel);
+                            if (curCount && newCount) curCount.textContent = newCount.textContent;
+                        }
+
+                        window.history.replaceState({}, '', url);
+                    } catch (err) {
+                        if (err && err.name !== 'AbortError') console.error('Live filter error:', err);
+                    } finally {
+                        wrapper.classList.remove('opacity-60');
+                    }
+                }
+
+                form.querySelectorAll('input[type="text"], input[type="search"]').forEach(function (input) {
+                    input.addEventListener('input', function () {
+                        clearTimeout(debounceTimer);
+                        debounceTimer = setTimeout(runFilter, 350);
+                    });
+                });
+
+                if (typeof window.jQuery !== 'undefined') {
+                    window.jQuery(form).find('select').on('change', runFilter);
+                } else {
+                    form.querySelectorAll('select').forEach(function (sel) {
+                        sel.addEventListener('change', runFilter);
+                    });
+                }
+
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    clearTimeout(debounceTimer);
+                    runFilter();
+                });
+            });
+        });
     </script>
 
     @if(session('success') || session('error') || session('warning'))

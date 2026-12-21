@@ -734,6 +734,48 @@ class GuruController extends Controller
         return back()->with('success', 'Data Guru berhasil dihapus.');
     }
 
+    public function bulkDestroy(Request $request)
+    {
+        $request->validate([
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:gurus,id'],
+        ]);
+
+        $user = Auth::user();
+        $gurus = Guru::with('lembaga')->whereIn('id', $request->ids)->get();
+
+        if ($user->role == 'korcam') {
+            $unauthorized = $gurus->contains(function ($guru) use ($user) {
+                return !$guru->lembaga || $guru->lembaga->kecamatan_id != $user->kecamatan_id;
+            });
+
+            if ($unauthorized) {
+                return back()->with('error', 'Akses Ditolak. Terdapat data di luar wilayah Anda.');
+            }
+        }
+
+        $deletedCount = 0;
+        foreach ($gurus as $guru) {
+            if ($guru->file_ktp) Storage::disk('public')->delete($guru->file_ktp);
+            if ($guru->file_kk) Storage::disk('public')->delete($guru->file_kk);
+            if ($guru->file_bukurekening) Storage::disk('public')->delete($guru->file_bukurekening);
+            $guru->delete();
+            $deletedCount++;
+        }
+
+        if ($deletedCount > 0) {
+            DB::table('activity_logs')->insert([
+                'user_id'    => Auth::id(),
+                'nama_user'  => $user->name,
+                'aksi'       => 'Menghapus Massal Data Guru',
+                'target'     => $deletedCount . ' data guru',
+                'created_at' => now(),
+            ]);
+        }
+
+        return back()->with('success', $deletedCount . ' data guru berhasil dihapus.');
+    }
+
 
     // ==========================================================
     // [FIXED] FUNGSI IMPORT EXCEL SUPER KETAT DENGAN KUNCIAN MENU

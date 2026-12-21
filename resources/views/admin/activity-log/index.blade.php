@@ -46,7 +46,7 @@
 
             {{-- FILTER PENCARIAN LOG --}}
             <div class="bg-white px-3 py-2 rounded-t-xl border-t border-l border-r border-gray-600 shadow-sm">
-                <form action="{{ route('activity.log') }}" method="GET" class="flex flex-wrap items-center gap-2">
+                <form data-live-filter="#activity-results-wrapper" action="{{ route('activity.log') }}" method="GET" class="flex flex-wrap items-center gap-2">
                     {{-- Input Pencarian Teks --}}
                     <div class="flex-1 min-w-[280px]">
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama operator, aksi, atau nama guru..." 
@@ -80,6 +80,7 @@
             </div>
 
             {{-- TABEL AUDIT TRAIL / LOG SYSTEM --}}
+            <div id="activity-results-wrapper" class="transition-opacity duration-150">
             <div class="bg-white border border-gray-600 overflow-hidden shadow-sm rounded-b-xl">
                 <table class="w-full text-sm border-collapse">
 
@@ -163,6 +164,7 @@
             {{-- PAGINATION --}}
             <div class="mt-4">
                 {{ $logs->withQueryString()->links() }}
+            </div>
             </div>
 
         </div>

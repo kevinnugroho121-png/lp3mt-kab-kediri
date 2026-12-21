@@ -34,7 +34,7 @@
                 <div class="flex items-center gap-2">
                     
                     {{-- FORM PENCARIAN (Sejajar) --}}
-                    <form action="{{ route('desa.index') }}" method="GET" class="flex items-center gap-2">
+                    <form data-live-filter="#desa-results-wrapper" action="{{ route('desa.index') }}" method="GET" class="flex items-center gap-2">
                         {{-- Simpan filter kecamatan jika ada (Hidden Input) --}}
                         @if(request('kecamatan_id'))
                             <input type="hidden" name="kecamatan_id" value="{{ request('kecamatan_id') }}">
@@ -75,6 +75,7 @@
             @endif
 
             {{-- TABEL ALA EXCEL (BORDERED & COMPACT) --}}
+            <div id="desa-results-wrapper" class="transition-opacity duration-150">
             <div class="bg-white border border-gray-400 overflow-hidden shadow-sm">
                 <table class="w-full text-sm border-collapse">
                     {{-- HEADER --}}
@@ -145,6 +146,7 @@
             {{-- PAGINATION --}}
             <div class="mt-4">
                 {{ $desas->withQueryString()->links() }}
+            </div>
             </div>
 
         </div>
