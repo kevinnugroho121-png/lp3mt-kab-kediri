@@ -469,21 +469,14 @@
             const file = input.files[0];
             
             if (file) {
-                // 1. Validasi Ukuran (Maksimal 1 MB = 1.048.576 Bytes)
-                if (file.size > 1048576) {
-                    alert("GAGAL! Ukuran gambar [" + file.name + "] terlalu besar.\n\nMaksimal hanya 1 MB. Silakan kompres gambar Anda terlebih dahulu.");
-                    input.value = ""; // Langsung tolak dan hapus file dari input
-                    return;
-                }
-
-                // 2. Validasi Format (Wajib Image, tolak PDF)
+                // 1. Validasi Format (Wajib Image, tolak PDF)
                 if (!file.type.startsWith('image/')) {
                     alert("GAGAL! File yang dipilih bukan gambar.\n\nSilakan pilih file berformat JPG, JPEG, atau PNG.");
                     input.value = ""; // Langsung tolak
                     return;
                 }
 
-                // 3. Jika Lolos Filter, Tampilkan Preview
+                // 2. Jika Lolos Filter, Tampilkan Preview
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     preview.src = e.target.result;

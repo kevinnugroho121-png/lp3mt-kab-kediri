@@ -406,6 +406,119 @@
                 });
             });
         });
+
+        // Global Auto-Kompres Gambar (> 500 KB -> < 500 KB) sebelum preview/submit
+        (function () {
+            const MAX_IMAGE_BYTES = 500 * 1024;
+
+            function loadImageFromFile(file) {
+                return new Promise((resolve, reject) => {
+                    const url = URL.createObjectURL(file);
+                    const img = new Image();
+                    img.onload = () => {
+                        URL.revokeObjectURL(url);
+                        resolve(img);
+                    };
+                    img.onerror = (err) => {
+                        URL.revokeObjectURL(url);
+                        reject(err);
+                    };
+                    img.src = url;
+                });
+            }
+
+            function canvasToJpegBlob(canvas, quality) {
+                return new Promise((resolve) => {
+                    canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality);
+                });
+            }
+
+            async function compressImageUnder500Kb(file) {
+                const img = await loadImageFromFile(file);
+                let width = img.naturalWidth || img.width;
+                let height = img.naturalHeight || img.height;
+                const maxDim = 1600;
+
+                if (width > maxDim || height > maxDim) {
+                    const scale = Math.min(maxDim / width, maxDim / height);
+                    width = Math.max(1, Math.round(width * scale));
+                    height = Math.max(1, Math.round(height * scale));
+                }
+
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                let bestBlob = null;
+
+                for (let step = 0; step < 4; step++) {
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    for (const q of [0.85, 0.72, 0.6, 0.48, 0.36]) {
+                        const blob = await canvasToJpegBlob(canvas, q);
+                        if (blob) {
+                            bestBlob = blob;
+                            if (blob.size <= MAX_IMAGE_BYTES) {
+                                const baseName = file.name.replace(/\.[^.]+$/, '');
+                                return new File([blob], baseName + '.jpg', {
+                                    type: 'image/jpeg',
+                                    lastModified: Date.now()
+                                });
+                            }
+                        }
+                    }
+
+                    width = Math.max(320, Math.round(width * 0.78));
+                    height = Math.max(320, Math.round(height * 0.78));
+                }
+
+                if (bestBlob) {
+                    const baseName = file.name.replace(/\.[^.]+$/, '');
+                    return new File([bestBlob], baseName + '.jpg', {
+                        type: 'image/jpeg',
+                        lastModified: Date.now()
+                    });
+                }
+                return file;
+            }
+
+            document.addEventListener('change', async function (e) {
+                const input = e.target;
+                if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
+
+                if (input.dataset.autoCompressed === '1') {
+                    delete input.dataset.autoCompressed;
+                    return;
+                }
+
+                const files = Array.from(input.files || []);
+                if (files.length === 0) return;
+
+                const needsCompress = files.some(f => f.type && f.type.startsWith('image/') && f.size > MAX_IMAGE_BYTES);
+                if (!needsCompress) return;
+
+                e.stopImmediatePropagation();
+
+                try {
+                    const dt = new DataTransfer();
+                    for (const f of files) {
+                        if (f.type && f.type.startsWith('image/') && f.size > MAX_IMAGE_BYTES) {
+                            dt.items.add(await compressImageUnder500Kb(f));
+                        } else {
+                            dt.items.add(f);
+                        }
+                    }
+                    input.files = dt.files;
+                } catch (err) {
+                    console.error('Auto-compress error:', err);
+                }
+
+                input.dataset.autoCompressed = '1';
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }, true);
+        })();
     </script>
 
     @if(session('success') || session('error') || session('warning'))

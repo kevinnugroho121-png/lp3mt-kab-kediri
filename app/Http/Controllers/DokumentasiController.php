@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ImageCompressor;
 use App\Models\Dokumentasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -20,11 +21,11 @@ class DokumentasiController extends Controller
     {
         $request->validate([
             'judul' => 'required|string|max:255',
-            'foto'  => 'required|image|mimes:jpeg,png,jpg,webp|max:2048', // Max 2MB
+            'foto'  => 'required|image|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
-        // Upload ke folder 'dokumentasi' di storage/app/public/dokumentasi
-        $path = $request->file('foto')->store('dokumentasi', 'public');
+        // Upload ke folder 'dokumentasi' (otomatis kompres <= 500 KB)
+        $path = ImageCompressor::storeUnder500Kb($request->file('foto'), 'dokumentasi');
 
         Dokumentasi::create([
             'judul'     => $request->judul,
@@ -47,7 +48,7 @@ class DokumentasiController extends Controller
         
         $request->validate([
             'judul' => 'required|string|max:255',
-            'foto'  => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'foto'  => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
         $data = ['judul' => $request->judul];
@@ -55,8 +56,8 @@ class DokumentasiController extends Controller
         if ($request->hasFile('foto')) {
             // Hapus foto lama
             Storage::disk('public')->delete($dok->foto_path);
-            // Upload foto baru
-            $data['foto_path'] = $request->file('foto')->store('dokumentasi', 'public');
+            // Upload foto baru (otomatis kompres <= 500 KB)
+            $data['foto_path'] = ImageCompressor::storeUnder500Kb($request->file('foto'), 'dokumentasi');
         }
 
         $dok->update($data);

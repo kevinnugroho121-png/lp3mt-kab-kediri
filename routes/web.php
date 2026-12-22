@@ -213,6 +213,7 @@ Route::get('/dashboard', function () {
         ->where('link_gmaps', '!=', '')
         ->where('link_gmaps', '!=', '-')
         ->with(['kecamatan', 'desa'])
+        ->withCount('gurus')
         ->get();
 
     return view('dashboard', compact(

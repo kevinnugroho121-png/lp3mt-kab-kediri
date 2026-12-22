@@ -9,6 +9,7 @@ use App\Models\Desa;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\ImageCompressor;
 
 // Import Library Excel (Export & Import)
 use App\Imports\LembagaImport;
@@ -185,10 +186,10 @@ class LembagaController extends Controller
             'file_skam'          => 'nullable|mimes:xlsx,xls|max:5120',
 
             // Validasi Gambar Dokumentasi
-            'foto_lembaga'       => 'nullable|image|mimes:jpeg,png,jpg,jfif|max:1024',
-            'foto_nambor'        => 'nullable|image|mimes:jpeg,png,jpg,jfif|max:1024',
-            'foto_bangunan'      => 'nullable|image|mimes:jpeg,png,jpg,jfif|max:1024',
-            'foto_kbm'           => 'nullable|image|mimes:jpeg,png,jpg,jfif|max:1024',
+            'foto_lembaga'       => 'nullable|image|mimes:jpeg,png,jpg,jfif,webp|max:10240',
+            'foto_nambor'        => 'nullable|image|mimes:jpeg,png,jpg,jfif,webp|max:10240',
+            'foto_bangunan'      => 'nullable|image|mimes:jpeg,png,jpg,jfif,webp|max:10240',
+            'foto_kbm'           => 'nullable|image|mimes:jpeg,png,jpg,jfif,webp|max:10240',
         ], [
             'file_ijop.required_without' => 'Wajib mengunggah minimal salah satu: Berkas IJOP Asli atau Suket Domisili (jika belum ada IJOP).',
             'file_skd.required_without'  => 'Wajib mengunggah Suket Domisili jika berkas IJOP Asli belum ada.',
@@ -376,7 +377,7 @@ class LembagaController extends Controller
         $fotoFields = ['foto_lembaga', 'foto_nambor', 'foto_bangunan', 'foto_kbm'];
         foreach ($fotoFields as $field) {
             if ($request->hasFile($field)) {
-                $data[$field] = $request->file($field)->store('dokumentasi_lembaga', 'public');
+                $data[$field] = ImageCompressor::storeUnder500Kb($request->file($field), 'dokumentasi_lembaga');
             }
         }
 
@@ -550,10 +551,10 @@ class LembagaController extends Controller
             'file_skd'           => 'nullable|mimes:pdf|max:2048',
             'file_super'         => 'nullable|mimes:pdf|max:2048',
             'file_skam'          => 'nullable|mimes:xlsx,xls|max:5120',
-            'foto_lembaga'       => 'nullable|image|mimes:jpeg,png,jpg,jfif|max:1024',
-            'foto_nambor'        => 'nullable|image|mimes:jpeg,png,jpg,jfif|max:1024',
-            'foto_bangunan'      => 'nullable|image|mimes:jpeg,png,jpg,jfif|max:1024',
-            'foto_kbm'           => 'nullable|image|mimes:jpeg,png,jpg,jfif|max:1024',
+            'foto_lembaga'       => 'nullable|image|mimes:jpeg,png,jpg,jfif,webp|max:10240',
+            'foto_nambor'        => 'nullable|image|mimes:jpeg,png,jpg,jfif,webp|max:10240',
+            'foto_bangunan'      => 'nullable|image|mimes:jpeg,png,jpg,jfif,webp|max:10240',
+            'foto_kbm'           => 'nullable|image|mimes:jpeg,png,jpg,jfif,webp|max:10240',
         ], [
             'file_skam.mimes'    => 'File Data Santri wajib berformat Excel (.xlsx atau .xls).',
             'file_skam.max'      => 'Ukuran file Excel Data Santri maksimal 5MB.',
@@ -584,8 +585,8 @@ class LembagaController extends Controller
                 if ($lembaga->$field && Storage::disk('public')->exists($lembaga->$field)) {
                     Storage::disk('public')->delete($lembaga->$field);
                 }
-                // Simpan file foto baru
-                $data[$field] = $request->file($field)->store('dokumentasi_lembaga', 'public');
+                // Simpan file foto baru (otomatis kompres <= 500 KB)
+                $data[$field] = ImageCompressor::storeUnder500Kb($request->file($field), 'dokumentasi_lembaga');
             } else {
                 // Jika tidak upload baru, hapus field dari array data agar alamat lama tidak tertimpa NULL
                 unset($data[$field]);

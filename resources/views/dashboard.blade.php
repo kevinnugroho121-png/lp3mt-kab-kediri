@@ -315,54 +315,49 @@
         {{-- ==================================================== --}}
         {{-- BAGIAN BAWAH 3: PETA SEBARAN LEMBAGA (LEAFLET GIS)  --}}
         {{-- ==================================================== --}}
-        <div class="bg-white rounded-2xl border border-gray-300 p-6 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07)] mt-6">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-4">
-                <div>
-                    <h3 class="font-bold text-slate-800 text-lg">Pemetaan Geografis Sebaran Lembaga</h3>
-                    <p class="text-sm text-slate-500">Sebaran Titik Koordinat Lembaga</p>
+        <div class="bg-white rounded-2xl border border-gray-300 p-2 sm:p-2.5 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07)] mt-4">
+            {{-- Container Peta Leaflet (Diperluas mentok layar bawah + Filter & Legenda mengambang di dalam peta) --}}
+            <div class="relative w-full rounded-xl overflow-hidden border border-gray-300 shadow-inner z-0" style="height: calc(100vh - 155px); min-height: 540px;">
+                <div id="mapLembaga" style="height: 100%; width: 100%; position: relative; z-index: 1;"></div>
+
+                {{-- Filter & Legenda Kompak Mengambang di Dalam Frame Peta (Atas Tengah) --}}
+                <div style="position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 1000; max-width: calc(100% - 110px);">
+                    <div class="flex flex-wrap items-center justify-center gap-1 text-[11px] font-bold bg-white border border-slate-300 rounded-xl p-1 shadow-md" style="background-color: rgba(255, 255, 255, 0.96);" id="legendFilterContainer">
+                        <span class="text-[10px] text-slate-600 font-bold uppercase tracking-wider px-1.5 hidden md:inline">Sebaran:</span>
+
+                        {{-- Tombol Semua --}}
+                        <button type="button" data-jenis="ALL" onclick="filterMapMarkers('ALL', this)" class="btn-filter-map px-2.5 py-1 rounded-lg border border-slate-900 bg-slate-900 text-white transition shadow-xs flex items-center gap-1 text-[10px] cursor-pointer">
+                            <span>Semua</span>
+                        </button>
+
+                        {{-- Tombol TPQ --}}
+                        <button type="button" data-jenis="TPQ" onclick="filterMapMarkers('TPQ', this)" class="btn-filter-map px-2.5 py-1 rounded-lg border border-emerald-300 bg-white text-emerald-700 transition shadow-xs hover:bg-emerald-50 flex items-center gap-1 text-[10px] cursor-pointer">
+                            <svg class="w-3 h-3 pin-icon" viewBox="0 0 24 32" fill="#10b981">
+                                <path d="M12 0C5.373 0 0 5.373 0 12c0 8.5 12 20 12 20s12-11.5 12-20c0-6.627-5.373-12-12-12z"/>
+                                <circle cx="12" cy="11" r="4" fill="#ffffff"/>
+                            </svg>
+                            <span>TPQ</span>
+                        </button>
+
+                        {{-- Tombol Madin --}}
+                        <button type="button" data-jenis="MADIN" onclick="filterMapMarkers('MADIN', this)" class="btn-filter-map px-2.5 py-1 rounded-lg border border-blue-300 bg-white text-blue-700 transition shadow-xs hover:bg-blue-50 flex items-center gap-1 text-[10px] cursor-pointer">
+                            <svg class="w-3 h-3 pin-icon" viewBox="0 0 24 32" fill="#2563eb">
+                                <path d="M12 0C5.373 0 0 5.373 0 12c0 8.5 12 20 12 20s12-11.5 12-20c0-6.627-5.373-12-12-12z"/>
+                                <circle cx="12" cy="11" r="4" fill="#ffffff"/>
+                            </svg>
+                            <span>Madin</span>
+                        </button>
+
+                        {{-- Tombol Ponpes --}}
+                        <button type="button" data-jenis="PONPES" onclick="filterMapMarkers('PONPES', this)" class="btn-filter-map px-2.5 py-1 rounded-lg border border-purple-300 bg-white text-purple-700 transition shadow-xs hover:bg-purple-50 flex items-center gap-1 text-[10px] cursor-pointer">
+                            <svg class="w-3 h-3 pin-icon" viewBox="0 0 24 32" fill="#9333ea">
+                                <path d="M12 0C5.373 0 0 5.373 0 12c0 8.5 12 20 12 20s12-11.5 12-20c0-6.627-5.373-12-12-12z"/>
+                                <circle cx="12" cy="11" r="4" fill="#ffffff"/>
+                            </svg>
+                            <span>Ponpes</span>
+                        </button>
+                    </div>
                 </div>
-                
-                {{-- [BARU] Filter Interaktif Jenis Lembaga (Klik untuk Menyortir Pin Peta) --}}
-                <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold" id="legendFilterContainer">
-                    <span class="text-[10px] text-slate-400 uppercase tracking-wider mr-1 hidden sm:inline">Filter Lembaga:</span>
-                    
-                    {{-- Tombol Semua --}}
-                    <button type="button" onclick="filterMapMarkers('ALL', this)" class="btn-filter-map active px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-800 text-black transition shadow-sm hover:opacity-90 flex items-center gap-1 text-[11px]">
-                        <span>Semua</span>
-                    </button>
-
-                    {{-- Tombol TPQ --}}
-                    <button type="button" onclick="filterMapMarkers('TPQ', this)" class="btn-filter-map px-3 py-1.5 rounded-lg border border-emerald-300 bg-white text-emerald-700 transition shadow-sm hover:bg-emerald-50 flex items-center gap-1.5 text-[11px]">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 32" fill="#10b981">
-                            <path d="M12 0C5.373 0 0 5.373 0 12c0 8.5 12 20 12 20s12-11.5 12-20c0-6.627-5.373-12-12-12z"/>
-                            <circle cx="12" cy="11" r="4" fill="#ffffff"/>
-                        </svg>
-                        <span>TPQ</span>
-                    </button>
-
-                    {{-- Tombol Madin --}}
-                    <button type="button" onclick="filterMapMarkers('MADIN', this)" class="btn-filter-map px-3 py-1.5 rounded-lg border border-blue-300 bg-white text-blue-700 transition shadow-sm hover:bg-blue-50 flex items-center gap-1.5 text-[11px]">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 32" fill="#2563eb">
-                            <path d="M12 0C5.373 0 0 5.373 0 12c0 8.5 12 20 12 20s12-11.5 12-20c0-6.627-5.373-12-12-12z"/>
-                            <circle cx="12" cy="11" r="4" fill="#ffffff"/>
-                        </svg>
-                        <span>Madin</span>
-                    </button>
-
-                    {{-- Tombol Ponpes --}}
-                    <button type="button" onclick="filterMapMarkers('PONPES', this)" class="btn-filter-map px-3 py-1.5 rounded-lg border border-purple-300 bg-white text-purple-700 transition shadow-sm hover:bg-purple-50 flex items-center gap-1.5 text-[11px]">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 32" fill="#9333ea">
-                            <path d="M12 0C5.373 0 0 5.373 0 12c0 8.5 12 20 12 20s12-11.5 12-20c0-6.627-5.373-12-12-12z"/>
-                            <circle cx="12" cy="11" r="4" fill="#ffffff"/>
-                        </svg>
-                        <span>Ponpes</span>
-                    </button>
-                </div>
-            </div>
-
-            {{-- Container Peta Leaflet --}}
-            <div class="relative w-full rounded-xl overflow-hidden border border-gray-300 shadow-inner z-0" style="height: 500px;">
-                <div id="mapLembaga" style="height: 500px; min-height: 500px; width: 100%;"></div>
             </div>
         </div>
 
@@ -775,14 +770,20 @@
 
                 if ($lat && $lng) {
                     $markerData[] = [
-                        'nama'      => $pl->nama_lembaga,
-                        'jenis'     => $pl->jenis_lembaga,
-                        'kecamatan' => $pl->kecamatan->nama_kecamatan ?? '-',
-                        'desa'      => $pl->desa->nama_desa ?? '-',
-                        'santri'    => $pl->jumlah_santri ?? 0,
-                        'status'    => $pl->status ?? 'AKTIF',
-                        'lat'       => $lat,
-                        'lng'       => $lng
+                        'id'         => $pl->id,
+                        'nama'       => $pl->nama_lembaga,
+                        'jenis'      => $pl->jenis_lembaga,
+                        'ormas'      => $pl->ormas ?? '-',
+                        'kepala'     => $pl->kepala_lembaga ?? '-',
+                        'no_hp'      => $pl->no_hp ?? '-',
+                        'kecamatan'  => $pl->kecamatan->nama_kecamatan ?? '-',
+                        'desa'       => $pl->desa->nama_desa ?? '-',
+                        'guru'       => $pl->gurus_count ?? 0,
+                        'santri'     => $pl->jumlah_santri ?? 0,
+                        'status'     => $pl->status ?? 'AKTIF',
+                        'detail_url' => route('lembaga.show', $pl->id),
+                        'lat'        => $lat,
+                        'lng'        => $lng
                     ];
                 }
             }
@@ -795,11 +796,44 @@
             if (!mapContainer || typeof L === 'undefined') return;
 
             // 1. Koordinat Pusat: Kabupaten Kediri (-7.8480, 112.0178)
+            const DEFAULT_CENTER = [-7.8480, 112.0178];
+            const DEFAULT_ZOOM = 11;
+
             const map = L.map('mapLembaga', {
-                center: [-7.8480, 112.0178],
-                zoom: 11,
+                center: DEFAULT_CENTER,
+                zoom: DEFAULT_ZOOM,
                 scrollWheelZoom: true
             });
+
+            // Tombol Reset Zoom ke Tampilan Awal (tepat di bawah tombol + / -)
+            const ResetZoomControl = L.Control.extend({
+                options: { position: 'topleft' },
+                onAdd: function () {
+                    const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+                    const link = L.DomUtil.create('a', '', container);
+                    link.href = '#';
+                    link.title = 'Reset Zoom ke Tampilan Awal (Kab. Kediri)';
+                    link.setAttribute('role', 'button');
+                    link.setAttribute('aria-label', 'Reset Zoom ke Tampilan Awal');
+                    link.style.display = 'flex';
+                    link.style.alignItems = 'center';
+                    link.style.justifyContent = 'center';
+                    link.style.width = '30px';
+                    link.style.height = '30px';
+                    link.style.backgroundColor = '#ffffff';
+                    link.style.color = '#1e293b';
+                    link.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9.75V20.25h13.5V9.75" /></svg>`;
+
+                    L.DomEvent.disableClickPropagation(container);
+                    L.DomEvent.on(link, 'click', function (e) {
+                        L.DomEvent.preventDefault(e);
+                        map.setView(DEFAULT_CENTER, DEFAULT_ZOOM, { animate: true });
+                    });
+
+                    return container;
+                }
+            });
+            map.addControl(new ResetZoomControl());
 
             // Refresh kalkulasi ukuran peta agar ubin satelit langsung muncul penuh
             setTimeout(() => {
@@ -876,41 +910,96 @@
                 // Popup Info Saat Pin Diklik (Lengkap dengan Tombol Google Maps Langsung)
                 const gmapsUrl = `https://www.google.com/maps?q=${item.lat},${item.lng}`;
 
+                const statusAktif = (item.status || '').toUpperCase() === 'AKTIF';
+                const ormasBadge = (item.ormas && item.ormas !== '-')
+                    ? `<span style="display:inline-block; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 9px; color: #334155; background-color: #f1f5f9; border: 1px solid #cbd5e1;">${item.ormas}</span>`
+                    : '';
+
                 const popupContent = `
-                    <div style="font-family: 'Inter', sans-serif; font-size: 11px; min-width: 190px; padding: 2px 0;">
-                        <span style="display:inline-block; padding: 2px 7px; border-radius: 4px; font-weight: bold; font-size: 9px; color: #fff; background-color: ${markerColor}; margin-bottom: 5px;">
-                            ${item.jenis}
-                        </span>
-                        <strong style="display:block; font-size: 12px; color: #0f172a; text-transform: uppercase; margin-bottom: 2px; line-height: 1.2;">
-                            ${item.nama}
-                        </strong>
-                        <span style="color: #64748b; font-weight: 600; display: block; margin-bottom: 6px;">
-                            Desa ${item.desa}, Kec. ${item.kecamatan}
-                        </span>
-                        <div style="border-top: 1px solid #e2e8f0; padding-top: 5px; margin-bottom: 8px; display: flex; justify-content: space-between; color: #334155;">
-                            <span>Santri: <b>${item.santri}</b></span>
-                            <span style="color: ${item.status === 'AKTIF' ? '#16a34a' : '#dc2626'}; font-weight: bold;">${item.status}</span>
+                    <div style="font-family: 'Inter', sans-serif; font-size: 11px; min-width: 230px; max-width: 260px; padding: 2px 0;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px;">
+                            <div style="display: flex; align-items: center; gap: 4px;">
+                                <span style="display:inline-block; padding: 2px 7px; border-radius: 4px; font-weight: 800; font-size: 9px; color: #fff; background-color: ${markerColor};">
+                                    ${item.jenis}
+                                </span>
+                                ${ormasBadge}
+                            </div>
+                            <span style="font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; ${statusAktif ? 'background:#dcfce7; color:#15803d;' : 'background:#fee2e2; color:#b91c1c;'}">
+                                ${item.status}
+                            </span>
                         </div>
 
-                        <!-- Tombol Direct Google Maps -->
-                        <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" 
-                           style="display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 6px 0; background-color: #2563eb; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 11px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); transition: background-color 0.2s;"
-                           onmouseover="this.style.backgroundColor='#1d4ed8'" 
-                           onmouseout="this.style.backgroundColor='#2563eb'">
-                            <svg style="width: 13px; height: 13px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                            </svg>
-                            Buka di Google Maps
-                        </a>
+                        <strong style="display:block; font-size: 12.5px; color: #0f172a; text-transform: uppercase; margin-bottom: 2px; line-height: 1.25;">
+                            ${item.nama}
+                        </strong>
+                        <div style="color: #64748b; font-weight: 600; font-size: 10.5px; margin-bottom: 7px;">
+                            📍 Desa ${item.desa}, Kec. ${item.kecamatan}
+                        </div>
+
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 8px; margin-bottom: 7px; font-size: 10.5px; color: #334155; line-height: 1.45;">
+                            <div><span style="color:#64748b;">Kepala:</span> <b>${item.kepala}</b></div>
+                            <div><span style="color:#64748b;">No. HP:</span> <b>${item.no_hp}</b></div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;">
+                            <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 4px 6px; text-align: center;">
+                                <div style="font-size: 9px; color: #1d4ed8; font-weight: 700; text-transform: uppercase;">Guru</div>
+                                <div style="font-size: 13px; font-weight: 800; color: #1e3a8a;">${item.guru}</div>
+                            </div>
+                            <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 4px 6px; text-align: center;">
+                                <div style="font-size: 9px; color: #047857; font-weight: 700; text-transform: uppercase;">Santri</div>
+                                <div style="font-size: 13px; font-weight: 800; color: #064e3b;">${item.santri}</div>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 6px;">
+                            <a href="${item.detail_url}"
+                               style="display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 0; background-color: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 10.5px;">
+                                Detail
+                            </a>
+                            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" 
+                               style="display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 0; background-color: #2563eb; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 10.5px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);"
+                               onmouseover="this.style.backgroundColor='#1d4ed8'" 
+                               onmouseout="this.style.backgroundColor='#2563eb'">
+                                <svg style="width: 12px; height: 12px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                Google Maps
+                            </a>
+                        </div>
                     </div>
                 `;
-                marker.bindPopup(popupContent);
+                marker.bindPopup(popupContent, { autoPan: false });
 
                 // Tandai jenis lembaga pada marker dan simpan ke layer
                 marker.jenisLembaga = item.jenis;
                 window.allMapMarkers.push(marker);
                 window.markerLayerGroup.addLayer(marker);
+            });
+
+            // Auto-zoom saat marker lembaga diklik, dan auto-zoom out saat tidak ada lembaga yang dipilih
+            let resetZoomTimer = null;
+
+            map.on('popupopen', function (e) {
+                if (resetZoomTimer) {
+                    clearTimeout(resetZoomTimer);
+                    resetZoomTimer = null;
+                }
+                if (e.popup && e.popup._source) {
+                    const targetLatLng = e.popup._source.getLatLng();
+                    const targetZoom = Math.max(map.getZoom(), 15);
+                    const targetPoint = map.project(targetLatLng, targetZoom);
+                    const offsetLatLng = map.unproject(targetPoint.subtract([0, 110]), targetZoom);
+                    map.flyTo(offsetLatLng, targetZoom, { duration: 0.6 });
+                }
+            });
+
+            map.on('popupclose', function () {
+                if (resetZoomTimer) clearTimeout(resetZoomTimer);
+                resetZoomTimer = setTimeout(() => {
+                    map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM, { duration: 0.6 });
+                }, 80);
             });
         }
 
@@ -937,16 +1026,46 @@
                 }
             });
 
-            // 3. Efek Aktif / Highlight pada Tombol Filter yang Diklik
-            document.querySelectorAll('.btn-filter-map').forEach(btn => {
-                btn.classList.remove('ring-2', 'ring-offset-2', 'ring-slate-900', 'scale-105');
-                btn.classList.add('opacity-60');
-            });
+            // 3. Efek Aktif / Highlight Kontras Tinggi pada Tombol Filter
+            const styleMap = {
+                ALL: {
+                    active: ['bg-slate-900', 'text-white', 'border-slate-900', 'shadow-sm'],
+                    inactive: ['bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-100'],
+                    pin: null
+                },
+                TPQ: {
+                    active: ['bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-sm'],
+                    inactive: ['bg-white', 'text-emerald-700', 'border-emerald-300', 'hover:bg-emerald-50'],
+                    pin: '#10b981'
+                },
+                MADIN: {
+                    active: ['bg-blue-600', 'text-white', 'border-blue-600', 'shadow-sm'],
+                    inactive: ['bg-white', 'text-blue-700', 'border-blue-300', 'hover:bg-blue-50'],
+                    pin: '#2563eb'
+                },
+                PONPES: {
+                    active: ['bg-purple-600', 'text-white', 'border-purple-600', 'shadow-sm'],
+                    inactive: ['bg-white', 'text-purple-700', 'border-purple-300', 'hover:bg-purple-50'],
+                    pin: '#9333ea'
+                }
+            };
 
-            if (btnElement) {
-                btnElement.classList.remove('opacity-60');
-                btnElement.classList.add('ring-2', 'ring-offset-2', 'ring-slate-900', 'scale-105');
-            }
+            document.querySelectorAll('.btn-filter-map').forEach(btn => {
+                const key = btn.getAttribute('data-jenis');
+                const cfg = styleMap[key];
+                if (!cfg) return;
+
+                btn.classList.remove(...cfg.active, ...cfg.inactive);
+                const icon = btn.querySelector('.pin-icon');
+
+                if (key === jenis) {
+                    btn.classList.add(...cfg.active);
+                    if (icon) icon.setAttribute('fill', '#ffffff');
+                } else {
+                    btn.classList.add(...cfg.inactive);
+                    if (icon && cfg.pin) icon.setAttribute('fill', cfg.pin);
+                }
+            });
         };
     </script>
 </x-app-layout>
